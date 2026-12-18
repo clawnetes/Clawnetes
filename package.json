@@ -1,6 +1,6 @@
 {
   "name": "clawnetes",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Fast, unified control plane for OpenClaw, Hermes Agent, and n8n Nod",
   "scripts": {
     "tauri": "tauri",
