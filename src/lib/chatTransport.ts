@@ -1,37 +1,16 @@
-import type {
-  GatewayAgentEventPayload,
-  GatewayChatAgent,
-  GatewayChatEventPayload,
-  GatewayChatHistoryPayload,
-  GatewayChatSession,
-  GatewayConnectState,
-  GatewaySessionsChangedPayload,
-} from "./gatewayChat";
+import type { GatewayChatBootstrap } from "../types";
 import { GatewayChatClient } from "./gatewayChat";
 import { HermesChatTransport } from "./hermesChatTransport";
-import type { GatewayChatBootstrap } from "../types";
+import { NodChatTransport } from "./nodChatTransport";
 
-export interface ChatTransportClient {
-  onStateChange?: (state: GatewayConnectState) => void;
-  onHealth?: (ok: boolean) => void;
-  onChatEvent?: (payload: GatewayChatEventPayload) => void;
-  onAgentEvent?: (payload: GatewayAgentEventPayload) => void;
-  onSessionsChanged?: (payload: GatewaySessionsChangedPayload) => void;
-  onSeqGap?: () => void;
-  onReady?: (payload?: unknown) => void;
-  connect(): Promise<void>;
-  disconnect(): void;
-  listAgents(): Promise<{ defaultId?: string; agents: GatewayChatAgent[] }>;
-  listSessions(agentId?: string): Promise<{ sessions: GatewayChatSession[] }>;
-  loadHistory(sessionKey: string): Promise<GatewayChatHistoryPayload>;
-  sendChat(sessionKey: string, message: string, thinking?: string): Promise<{ runId: string }>;
-  abortChat(sessionKey: string, runId: string): Promise<unknown>;
-  resetSession(sessionKey: string): Promise<unknown>;
-}
+export type ChatTransportClient = GatewayChatClient | HermesChatTransport | NodChatTransport;
 
 export function createChatTransportClient(bootstrap: GatewayChatBootstrap): ChatTransportClient {
-  if (bootstrap.chatTransport === "hermes-api") {
+  if (bootstrap.chatTransport === "hermes-api" || bootstrap.platform === "hermes") {
     return new HermesChatTransport(bootstrap);
+  }
+  if (bootstrap.chatTransport === "nod-api" || bootstrap.platform === "nod") {
+    return new NodChatTransport(bootstrap);
   }
   return new GatewayChatClient(bootstrap);
 }

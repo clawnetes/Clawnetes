@@ -180,8 +180,14 @@ export class HermesChatTransport {
     if (!activeRun) {
       return {};
     }
-    activeRun.controller.abort();
     this.activeRuns.delete(runId);
+    void fetch(`${this.apiBaseUrl}/runs/${runId}/stop`, {
+      method: "POST",
+      headers: this.buildHeaders(),
+    }).catch(() => {
+      // Older Hermes versions may not expose /runs/{run_id}/stop.
+    });
+    activeRun.controller.abort();
     this.onChatEvent?.({
       runId,
       sessionKey: activeRun.sessionKey,
@@ -344,6 +350,15 @@ export class HermesChatTransport {
         runId: event.run_id || "",
         sessionKey,
         errorMessage,
+      });
+      return;
+    }
+
+    if (event.event === "run.stopped" || event.event === "run.cancelled") {
+      this.onChatEvent?.({
+        runId: event.run_id || "",
+        sessionKey,
+        state: "aborted",
       });
     }
   }

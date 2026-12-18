@@ -552,7 +552,7 @@ export class GatewayChatClient {
     void this.withTimeout(
       this.request<GatewayHelloOk>("connect", {
       minProtocol: 3,
-      maxProtocol: 3,
+      maxProtocol: 4,
       client: {
         id: GATEWAY_CLIENT_ID,
         version: "clawnetes",
