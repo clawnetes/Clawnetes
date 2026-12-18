@@ -1,10 +1,9 @@
 use std::fs;
 
-use ssh2::Session;
-
+use crate::core::env::fast_local_exec;
+use crate::core::ssh_pool::{exec_pooled, sftp_read_file, sftp_write_file};
 use crate::error::ClawError;
-use crate::ssh::{connect_ssh, execute_ssh};
-use crate::system::shell_command;
+use crate::system::shell_single_quote;
 use crate::types::RemoteInfo;
 
 pub trait CommandExecutor {
@@ -39,7 +38,7 @@ pub struct LocalExecutor;
 
 impl CommandExecutor for LocalExecutor {
     fn run(&self, cmd: &str) -> Result<String, ClawError> {
-        shell_command(cmd).map_err(ClawError::System)
+        fast_local_exec(cmd).map_err(ClawError::System)
     }
 
     fn read_file(&self, path: &str) -> Result<String, ClawError> {
@@ -63,6 +62,9 @@ impl CommandExecutor for LocalExecutor {
 
         #[cfg(not(target_os = "windows"))]
         {
+            if let Some(parent) = std::path::Path::new(path).parent() {
+                let _ = fs::create_dir_all(parent);
+            }
             fs::write(path, content).map_err(ClawError::from)?;
             Ok(())
         }
@@ -98,38 +100,41 @@ impl CommandExecutor for LocalExecutor {
 }
 
 pub struct SshExecutor {
-    session: Session,
+    remote: RemoteInfo,
 }
 
 impl SshExecutor {
     pub fn connect(remote: &RemoteInfo) -> Result<Self, ClawError> {
-        let session = connect_ssh(remote).map_err(ClawError::Ssh)?;
-        Ok(Self { session })
+        // Warm/validate pooled SSH session.
+        crate::core::ssh_pool::with_pooled_session(remote, |_| Ok(()))
+            .map_err(ClawError::Ssh)?;
+        Ok(Self {
+            remote: remote.clone(),
+        })
     }
 }
 
 impl CommandExecutor for SshExecutor {
     fn run(&self, cmd: &str) -> Result<String, ClawError> {
-        let path_prefix = "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin\"; ";
-        execute_ssh(&self.session, &format!("{}{}", path_prefix, cmd)).map_err(ClawError::Ssh)
+        exec_pooled(&self.remote, cmd).map_err(ClawError::Ssh)
     }
 
     fn read_file(&self, path: &str) -> Result<String, ClawError> {
-        self.run(&format!("cat \"{}\"", path))
+        sftp_read_file(&self.remote, path).map_err(ClawError::Ssh)
     }
 
     fn write_file(&self, path: &str, content: &str) -> Result<(), ClawError> {
-        let escaped = content.replace('\'', "'\\''");
-        self.run(&format!("echo '{}' > \"{}\"", escaped, path))
-            .map(|_| ())
+        sftp_write_file(&self.remote, path, content, false).map_err(ClawError::Ssh)
     }
 
     fn mkdir_p(&self, path: &str) -> Result<(), ClawError> {
-        self.run(&format!("mkdir -p \"{}\"", path)).map(|_| ())
+        self.run(&format!("mkdir -p {}", shell_single_quote(path)))
+            .map(|_| ())
     }
 
     fn home_dir(&self) -> Result<String, ClawError> {
-        self.run("echo $HOME").map(|value| value.trim().to_string())
+        self.run("printf '%s' \"$HOME\"")
+            .map(|value| value.trim().to_string())
     }
 }
 

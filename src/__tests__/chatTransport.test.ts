@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createChatTransportClient } from "../lib/chatTransport";
 import { HermesChatTransport } from "../lib/hermesChatTransport";
+import { NodChatTransport } from "../lib/nodChatTransport";
 
 describe("createChatTransportClient", () => {
   it("creates a Hermes transport when the bootstrap uses hermes-api", () => {
@@ -136,5 +137,78 @@ describe("HermesChatTransport", () => {
         }),
       }),
     );
+  });
+});
+
+describe("NodChatTransport live external sync", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("automatically syncs messages continued in n8n Nod Web UI on window focus and background polling", async () => {
+    const serverMessages: Array<{ id: string; role: "user" | "assistant"; text: string; createdAt: string }> = [
+      { id: "m1", role: "user", text: "Started in Clawnetes", createdAt: "2026-12-18T15:00:00Z" },
+      { id: "m2", role: "assistant", text: "Initial reply", createdAt: "2026-12-18T15:00:01Z" },
+    ];
+
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith("/api/health")) {
+        return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+      }
+      if (url.endsWith("/api/messages")) {
+        return Promise.resolve(new Response(JSON.stringify({ messages: [...serverMessages], hasMore: false }), { status: 200 }));
+      }
+      return Promise.resolve(new Response("{}", { status: 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const transport = new NodChatTransport({
+      wsUrl: "",
+      authToken: "nod-tok",
+      targetEnvironment: "local",
+      gatewayPort: 4310,
+      tunnelActive: false,
+      openClawVersion: "n8n Nod",
+      platform: "nod",
+      chatTransport: "nod-api",
+      apiBaseUrl: "http://127.0.0.1:4310",
+      apiKey: "nod-tok",
+      supportsRuns: false,
+      supportsAgentDiscovery: true,
+    });
+
+    const syncedUpdates: Array<Array<Record<string, unknown>>> = [];
+    transport.onHistoryUpdated = (_sessionKey, messages) => {
+      syncedUpdates.push(messages);
+    };
+
+    await transport.connect();
+    await transport.loadHistory("nod");
+    expect(syncedUpdates).toHaveLength(0);
+
+    // Simulate user continuing conversation in n8n Nod Web UI
+    serverMessages.push(
+      { id: "m3", role: "user", text: "Continued in Nod Web UI", createdAt: "2026-12-18T15:01:00Z" },
+      { id: "m4", role: "assistant", text: "Reply from Nod Web UI", createdAt: "2026-12-18T15:01:02Z" },
+    );
+
+    // Returning focus to Clawnetes window immediately syncs the new messages
+    window.dispatchEvent(new Event("focus"));
+    await vi.waitFor(() => {
+      expect(syncedUpdates).toHaveLength(1);
+    });
+    expect(syncedUpdates[0].map((m) => m.text)).toEqual([
+      "Started in Clawnetes",
+      "Initial reply",
+      "Continued in Nod Web UI",
+      "Reply from Nod Web UI",
+    ]);
+
+    // No-op poll when nothing changed should not emit duplicate updates
+    const changed = await transport.syncExternalMessages();
+    expect(changed).toBe(false);
+    expect(syncedUpdates).toHaveLength(1);
+
+    transport.disconnect();
   });
 });

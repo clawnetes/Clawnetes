@@ -1,4 +1,5 @@
 mod config;
+mod core;
 mod error;
 mod executor;
 mod gateway;
@@ -17,15 +18,24 @@ mod whatsapp;
 
 use std::net::TcpStream;
 use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
-use tauri::{command, Manager};
+use tauri::{command, Emitter, Manager};
 
 #[macro_use]
 extern crate lazy_static;
 
+use crate::core::adapter::{
+    EnvironmentInspection, MaintenanceAction, ServiceAction, TaskLogEvent,
+};
+use crate::core::host::{ExecutionHost, LocalHost, RemoteSshHost};
+use crate::core::manifest::{
+    get_local_manifest, refresh_remote_manifest, ModelManifestResponse,
+};
 use license::verify_license_with_gumroad;
 use platforms::types::{AgentPlatform, PlatformPrereqCheck};
-use ssh::connect_ssh;
+use platforms::v2::{adapter_for, load_platform_config_v2};
+use ssh::TUNNEL_RUNNING;
 use system::shell_command;
 #[cfg(target_os = "windows")]
 use system::{
@@ -58,23 +68,24 @@ fn read_saved_license(app: &tauri::AppHandle) -> Result<Option<String>, String> 
 
 #[command]
 async fn test_ssh_connection(remote: RemoteInfo) -> Result<String, String> {
-    // 1. Check network connectivity
-    if TcpStream::connect_timeout(
-        &format!("{}:22", remote.ip).parse().unwrap(),
-        Duration::from_secs(5),
-    )
-    .is_err()
-    {
-        return Err(
-            "Connectivity failed. Could not reach port 22 on the remote server.".to_string(),
-        );
-    }
+    tauri::async_runtime::spawn_blocking(move || {
+        // 1. Check network connectivity
+        let addr = format!("{}:22", remote.ip.trim())
+            .parse()
+            .map_err(|_| format!("Invalid IP address: {}", remote.ip))?;
+        if TcpStream::connect_timeout(&addr, Duration::from_secs(5)).is_err() {
+            return Err(
+                "Connectivity failed. Could not reach port 22 on the remote server.".to_string(),
+            );
+        }
 
-    // 2. Try SSH connection
-    match connect_ssh(&remote) {
-        Ok(_) => Ok("connected".to_string()),
-        Err(e) => Err(e),
-    }
+        // 2. Authenticate and warm the pooled SSH connection for immediate reuse!
+        crate::core::ssh_pool::evict_session(&remote);
+        crate::core::ssh_pool::with_pooled_session(&remote, |_| Ok(()))?;
+        Ok("connected".to_string())
+    })
+    .await
+    .map_err(|e| format!("SSH test task failed: {}", e))?
 }
 
 #[command]
@@ -197,6 +208,7 @@ fn start_platform_provider_auth(
             &oauth_provider_id,
             remote.as_ref(),
         ),
+        AgentPlatform::Nod => Err("n8n Nod uses API keys for provider authentication.".to_string()),
     }
 }
 
@@ -323,6 +335,7 @@ fn check_platform_prerequisites(
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::check_prerequisites(remote.as_ref()),
         AgentPlatform::Hermes => platforms::hermes::check_prerequisites(remote.as_ref()),
+        AgentPlatform::Nod => platforms::nod::check_prerequisites(remote.as_ref()),
     }
 }
 
@@ -331,6 +344,7 @@ fn install_platform(platform: AgentPlatform, remote: Option<RemoteInfo>) -> Resu
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::install(remote.as_ref()),
         AgentPlatform::Hermes => platforms::hermes::install(remote.as_ref()),
+        AgentPlatform::Nod => platforms::nod::install(remote.as_ref()),
     }
 }
 
@@ -342,6 +356,7 @@ fn get_platform_version(
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::get_version(remote.as_ref()),
         AgentPlatform::Hermes => platforms::hermes::get_version(remote.as_ref()),
+        AgentPlatform::Nod => platforms::nod::get_version(remote.as_ref()),
     }
 }
 
@@ -353,6 +368,7 @@ fn get_platform_config(
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::get_config(remote.as_ref()),
         AgentPlatform::Hermes => platforms::hermes::get_config(remote.as_ref()),
+        AgentPlatform::Nod => platforms::nod::get_config(remote.as_ref()),
     }
 }
 
@@ -365,6 +381,7 @@ async fn configure_platform(
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::configure(config, remote.as_ref()).await,
         AgentPlatform::Hermes => platforms::hermes::configure(&config, remote.as_ref()),
+        AgentPlatform::Nod => platforms::nod::configure(&config, remote.as_ref()),
     }
 }
 
@@ -385,6 +402,13 @@ async fn prepare_platform_chat_bootstrap(
             .await
             .map_err(|error| format!("Failed to join Hermes chat bootstrap task: {}", error))?
         }
+        AgentPlatform::Nod => {
+            tauri::async_runtime::spawn_blocking(move || {
+                platforms::nod::prepare_chat_bootstrap(remote.as_ref())
+            })
+            .await
+            .map_err(|error| format!("Failed to join n8n Nod chat bootstrap task: {}", error))?
+        }
     }
 }
 
@@ -396,6 +420,13 @@ async fn start_platform_service(
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::start_service(remote.as_ref()).await,
         AgentPlatform::Hermes => platforms::hermes::start_gateway(remote.as_ref()),
+        AgentPlatform::Nod => {
+            tauri::async_runtime::spawn_blocking(move || {
+                platforms::nod::start_service(remote.as_ref())
+            })
+            .await
+            .map_err(|error| format!("Failed to join n8n Nod start task: {}", error))?
+        }
     }
 }
 
@@ -407,6 +438,13 @@ async fn restart_platform_service(
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::restart_service(remote.as_ref()).await,
         AgentPlatform::Hermes => platforms::hermes::restart_gateway(remote.as_ref()),
+        AgentPlatform::Nod => {
+            tauri::async_runtime::spawn_blocking(move || {
+                platforms::nod::restart_service(remote.as_ref())
+            })
+            .await
+            .map_err(|error| format!("Failed to join n8n Nod restart task: {}", error))?
+        }
     }
 }
 
@@ -419,7 +457,330 @@ fn run_platform_maintenance(
     match platform {
         AgentPlatform::Openclaw => platforms::openclaw::run_maintenance(&action, remote.as_ref()),
         AgentPlatform::Hermes => platforms::hermes::run_maintenance(&action, remote.as_ref()),
+        AgentPlatform::Nod => platforms::nod::run_maintenance(&action, remote.as_ref()),
     }
+}
+
+#[command]
+async fn nod_api_request(
+    base_url: String,
+    host_port: u16,
+    auth_token: String,
+    method: String,
+    path: String,
+    body: Option<serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    platforms::nod::proxy_api_request(&base_url, host_port, &auth_token, &method, &path, body).await
+}
+
+// ============================================================================
+// Unified Clawnetes V2 Commands (Fast, Pooled, Streaming, Capability-Driven)
+// ============================================================================
+
+fn build_host(remote: Option<RemoteInfo>) -> Box<dyn ExecutionHost> {
+    match remote {
+        Some(r) => Box::new(RemoteSshHost::new(r)),
+        None => Box::new(LocalHost),
+    }
+}
+
+#[command]
+async fn env_inspect(
+    platform: AgentPlatform,
+    remote: Option<RemoteInfo>,
+) -> Result<EnvironmentInspection, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let host = build_host(remote.clone());
+        let tunnel_active = remote.is_some() && TUNNEL_RUNNING.load(Ordering::Relaxed);
+        let mut snap = adapter_for(platform)
+            .inspect(host.as_ref(), tunnel_active)
+            .map_err(|e| e.to_string())?;
+        if snap.installed && snap.config.is_none() {
+            snap.config = load_platform_config_v2(platform, remote).ok().flatten();
+        }
+        Ok(snap)
+    })
+    .await
+    .map_err(|e| format!("Inspect task failed: {}", e))?
+}
+
+#[command]
+async fn env_install(
+    app: tauri::AppHandle,
+    platform: AgentPlatform,
+    remote: Option<RemoteInfo>,
+    task_id: Option<String>,
+) -> Result<String, String> {
+    let tid = task_id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+    tauri::async_runtime::spawn_blocking(move || {
+        let host = build_host(remote);
+        let adapter = adapter_for(platform);
+        let res = adapter.install(host.as_ref(), &mut |line| {
+            let _ = app.emit(
+                "clawnetes://task-log",
+                TaskLogEvent {
+                    task_id: tid.clone(),
+                    platform,
+                    stage: "install".into(),
+                    line: line.to_string(),
+                    done: false,
+                    error: None,
+                },
+            );
+        });
+        let _ = app.emit(
+            "clawnetes://task-log",
+            TaskLogEvent {
+                task_id: tid,
+                platform,
+                stage: "install".into(),
+                line: String::new(),
+                done: true,
+                error: res.as_ref().err().map(|e| e.to_string()),
+            },
+        );
+        res.map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| format!("Install task failed: {}", e))?
+}
+
+#[command]
+async fn env_configure(
+    platform: AgentPlatform,
+    config: AgentConfig,
+    remote: Option<RemoteInfo>,
+) -> Result<String, String> {
+    let provider_for_vault = config.provider.clone();
+    let secret_for_vault = if !config.api_key.trim().is_empty() {
+        config.api_key.trim().to_string()
+    } else {
+        config
+            .provider_auths
+            .as_ref()
+            .and_then(|map| map.get(&config.provider))
+            .map(|auth| auth.token.trim().to_string())
+            .unwrap_or_default()
+    };
+    let source_label = match platform {
+        AgentPlatform::Openclaw => "OpenClaw",
+        AgentPlatform::Hermes => "Hermes Agent",
+        AgentPlatform::Nod => "n8n Nod",
+    };
+
+    let result = match platform {
+        AgentPlatform::Openclaw => platforms::openclaw::configure(config, remote.as_ref()).await,
+        AgentPlatform::Hermes | AgentPlatform::Nod => {
+            tauri::async_runtime::spawn_blocking(move || {
+                let host = build_host(remote);
+                adapter_for(platform)
+                    .configure(host.as_ref(), &config)
+                    .map_err(|e| e.to_string())
+            })
+            .await
+            .map_err(|e| format!("Configure task failed: {}", e))?
+        }
+    };
+
+    if result.is_ok() && !secret_for_vault.is_empty() {
+        let _ = crate::core::keychain::save_provider_key(
+            &provider_for_vault,
+            &secret_for_vault,
+            source_label,
+        );
+    }
+
+    result
+}
+
+#[command]
+async fn env_service(
+    app: tauri::AppHandle,
+    platform: AgentPlatform,
+    action: ServiceAction,
+    remote: Option<RemoteInfo>,
+    task_id: Option<String>,
+) -> Result<String, String> {
+    let tid = task_id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+    tauri::async_runtime::spawn_blocking(move || {
+        let host = build_host(remote);
+        let adapter = adapter_for(platform);
+        let res = adapter.service(host.as_ref(), action, &mut |line| {
+            let _ = app.emit(
+                "clawnetes://task-log",
+                TaskLogEvent {
+                    task_id: tid.clone(),
+                    platform,
+                    stage: "service".into(),
+                    line: line.to_string(),
+                    done: false,
+                    error: None,
+                },
+            );
+        });
+        let _ = app.emit(
+            "clawnetes://task-log",
+            TaskLogEvent {
+                task_id: tid,
+                platform,
+                stage: "service".into(),
+                line: String::new(),
+                done: true,
+                error: res.as_ref().err().map(|e| e.to_string()),
+            },
+        );
+        res.map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| format!("Service task failed: {}", e))?
+}
+
+#[command]
+async fn env_maintenance(
+    app: tauri::AppHandle,
+    platform: AgentPlatform,
+    action: MaintenanceAction,
+    remote: Option<RemoteInfo>,
+    task_id: Option<String>,
+) -> Result<String, String> {
+    let tid = task_id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+    tauri::async_runtime::spawn_blocking(move || {
+        let host = build_host(remote);
+        let adapter = adapter_for(platform);
+        let res = adapter.maintenance(host.as_ref(), action, &mut |line| {
+            let _ = app.emit(
+                "clawnetes://task-log",
+                TaskLogEvent {
+                    task_id: tid.clone(),
+                    platform,
+                    stage: "maintenance".into(),
+                    line: line.to_string(),
+                    done: false,
+                    error: None,
+                },
+            );
+        });
+        let _ = app.emit(
+            "clawnetes://task-log",
+            TaskLogEvent {
+                task_id: tid,
+                platform,
+                stage: "maintenance".into(),
+                line: String::new(),
+                done: true,
+                error: res.as_ref().err().map(|e| e.to_string()),
+            },
+        );
+        res.map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| format!("Maintenance task failed: {}", e))?
+}
+
+#[command]
+async fn env_install_prereq(
+    app: tauri::AppHandle,
+    action: String,
+    task_id: Option<String>,
+) -> Result<String, String> {
+    let tid = task_id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+    tauri::async_runtime::spawn_blocking(move || {
+        let out = match action.as_str() {
+            "install_node" => {
+                let res = install::install_local_nodejs();
+                crate::core::env::invalidate_local_env_cache();
+                res
+            }
+            "install_docker_plugins" => {
+                let cmd = "if [ \"$(uname -s)\" = \"Darwin\" ] && command -v brew >/dev/null 2>&1; then \
+                             brew install docker-compose docker-buildx; \
+                           elif command -v apt-get >/dev/null 2>&1; then \
+                             sudo apt-get update && sudo apt-get install -y docker-compose-plugin docker-buildx-plugin; \
+                           else \
+                             echo 'Please install docker-compose and docker-buildx using your system package manager.' >&2; exit 1; \
+                           fi";
+                let res = crate::core::env::fast_local_exec_streaming(cmd, &mut |line| {
+                    let _ = app.emit(
+                        "clawnetes://task-log",
+                        TaskLogEvent {
+                            task_id: tid.clone(),
+                            platform: AgentPlatform::Nod,
+                            stage: "prereq".into(),
+                            line: line.to_string(),
+                            done: false,
+                            error: None,
+                        },
+                    );
+                });
+                crate::core::env::invalidate_local_env_cache();
+                let _ = crate::core::env::get_local_env();
+                res
+            }
+            other => Err(format!("Unsupported prerequisite fix action: {}", other)),
+        };
+        let _ = app.emit(
+            "clawnetes://task-log",
+            TaskLogEvent {
+                task_id: tid,
+                platform: AgentPlatform::Nod,
+                stage: "prereq".into(),
+                line: String::new(),
+                done: true,
+                error: out.as_ref().err().cloned(),
+            },
+        );
+        out
+    })
+    .await
+    .map_err(|e| format!("Prerequisite install failed: {}", e))?
+}
+
+#[command]
+async fn resolve_dashboard_launch_url(
+    platform: AgentPlatform,
+    remote: Option<RemoteInfo>,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let host = build_host(remote);
+        crate::platforms::v2::resolve_authenticated_dashboard_url(platform, host.as_ref())
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| format!("Failed to resolve dashboard launch URL: {}", e))?
+}
+
+#[command]
+fn get_model_manifest() -> Result<ModelManifestResponse, String> {
+    get_local_manifest()
+}
+
+#[command]
+async fn refresh_model_manifest(url: Option<String>) -> Result<ModelManifestResponse, String> {
+    tauri::async_runtime::spawn_blocking(move || refresh_remote_manifest(url.as_deref()))
+        .await
+        .map_err(|e| format!("Failed to refresh model manifest: {}", e))?
+}
+
+#[command]
+fn list_saved_provider_keys() -> Result<Vec<crate::core::keychain::SavedProviderKey>, String> {
+    crate::core::keychain::list_saved_provider_keys()
+}
+
+#[command]
+fn save_provider_key(
+    provider: String,
+    api_key: String,
+    source: Option<String>,
+) -> Result<Vec<crate::core::keychain::SavedProviderKey>, String> {
+    crate::core::keychain::save_provider_key(&provider, &api_key, source.as_deref().unwrap_or("Clawnetes"))
+}
+
+#[command]
+fn delete_saved_provider_key(
+    provider: String,
+    api_key: String,
+) -> Result<Vec<crate::core::keychain::SavedProviderKey>, String> {
+    crate::core::keychain::delete_saved_provider_key(&provider, &api_key)
 }
 
 #[command]
@@ -571,6 +932,19 @@ fn main() {
             start_platform_service,
             restart_platform_service,
             run_platform_maintenance,
+            nod_api_request,
+            env_inspect,
+            env_install,
+            env_configure,
+            env_service,
+            env_maintenance,
+            env_install_prereq,
+            resolve_dashboard_launch_url,
+            get_model_manifest,
+            refresh_model_manifest,
+            list_saved_provider_keys,
+            save_provider_key,
+            delete_saved_provider_key,
             has_saved_license,
             verify_and_store_license,
             check_pairing_status,

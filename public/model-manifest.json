@@ -1,0 +1,1459 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-18T14:00:00Z",
+  "defaultModels": {
+    "anthropic": "anthropic/claude-sonnet-5-5",
+    "openai": "openai/gpt-6.3-astra",
+    "google": "google/gemini-4-neon",
+    "openrouter": "openrouter/anthropic/claude-sonnet-5.5",
+    "xai": "xai/grok-4.7",
+    "ollama": "ollama/llama3.2",
+    "lmstudio": "lmstudio/llama-3.2-3b-instruct",
+    "local": "local/custom"
+  },
+  "platformProviders": {
+    "openclaw": [
+      "anthropic",
+      "openai",
+      "google",
+      "openrouter",
+      "xai",
+      "ollama",
+      "lmstudio",
+      "local"
+    ],
+    "hermes": [
+      "anthropic",
+      "openai",
+      "google",
+      "openrouter",
+      "xai",
+      "ollama",
+      "lmstudio",
+      "local"
+    ],
+    "nod": [
+      "anthropic",
+      "openai",
+      "google",
+      "openrouter",
+      "xai",
+      "ollama",
+      "lmstudio",
+      "local"
+    ]
+  },
+  "providers": {
+    "anthropic": [
+      {
+        "value": "anthropic/claude-fable-5-2",
+        "label": "Claude Fable 5.2",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-haiku-5-5",
+        "label": "Claude Haiku 5.5",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-sonnet-5-5",
+        "label": "Claude Sonnet 5.5",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-opus-5-5",
+        "label": "Claude Opus 5.5",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-fable-5-1",
+        "label": "Claude Fable 5.1",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-opus-5",
+        "label": "Claude Opus 5",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-sonnet-5",
+        "label": "Claude Sonnet 5",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-fable-5",
+        "label": "Claude Fable 5",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-opus-4-8",
+        "label": "Claude Opus 4.8",
+        "description": "2026-05 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-opus-4-7",
+        "label": "Claude Opus 4.7",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-sonnet-4-6",
+        "label": "Claude Sonnet 4.6",
+        "description": "2026-02 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-opus-4-6",
+        "label": "Claude Opus 4.6",
+        "description": "2026-02 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-haiku-4-5-20251001",
+        "label": "Claude Haiku 4.5",
+        "description": "2025-10 \u00b7 200k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "anthropic/claude-haiku-4-5",
+        "label": "Claude Haiku 4.5 (latest)",
+        "description": "2025-10 \u00b7 200k ctx \u00b7 reasoning \u00b7 tools"
+      }
+    ],
+    "openai": [
+      {
+        "value": "openai/gpt-6.3-astra",
+        "label": "GPT-6.3 Astra",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.2-sol",
+        "label": "GPT-6.2 Sol",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.1-sol",
+        "label": "GPT-6.1 Sol",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6-sol",
+        "label": "GPT-6 Sol",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6-astra",
+        "label": "GPT-6 Astra",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.6-terra",
+        "label": "GPT-5.6 Terra",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.6-sol",
+        "label": "GPT-5.6 Sol",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.6-luna",
+        "label": "GPT-5.6 Luna",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.6",
+        "label": "GPT-5.6",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.5-pro",
+        "label": "GPT-5.5 Pro",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.5",
+        "label": "GPT-5.5",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.4-mini",
+        "label": "GPT-5.4 mini",
+        "description": "2026-03 \u00b7 400k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.4-pro",
+        "label": "GPT-5.4 Pro",
+        "description": "2026-03 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.4",
+        "label": "GPT-5.4",
+        "description": "2026-03 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.2-pro",
+        "label": "GPT-5.2 Pro",
+        "description": "2025-12 \u00b7 400k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-5.2",
+        "label": "GPT-5.2",
+        "description": "2025-12 \u00b7 400k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.3-astra-healthcare",
+        "label": "GPT-6.3 Astra Healthcare",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.1-terra-healthcare",
+        "label": "GPT-6.1 Terra Healthcare",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6-luna-healthcare",
+        "label": "GPT-6 Luna Healthcare",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.2-sol-healthcare",
+        "label": "GPT-6.2 Sol Healthcare",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.2-astra-healthcare",
+        "label": "GPT-6.2 Astra Healthcare",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6.1-sol-healthcare",
+        "label": "GPT-6.1 Sol Healthcare",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openai/gpt-6-astra-healthcare",
+        "label": "GPT-6 Astra Healthcare",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      }
+    ],
+    "google": [
+      {
+        "value": "google/gemini-4-neon",
+        "label": "Gemini 4 Neon",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-4-hydrogen",
+        "label": "Gemini 4 Hydrogen",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-4-carbon",
+        "label": "Gemini 4 Carbon",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-flash-latest",
+        "label": "Gemini Flash Latest",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-3.8-flash",
+        "label": "Gemini 3.8 Flash",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-flash-lite-latest",
+        "label": "Gemini Flash-Lite Latest",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-3.6-flash",
+        "label": "Gemini 3.6 Flash",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-3.5-flash-lite",
+        "label": "Gemini 3.5 Flash Lite",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemma-4-31b-it",
+        "label": "Gemma 4 31B IT",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemma-4-26b-a4b-it",
+        "label": "Gemma 4 26B A4B IT",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-pro-latest",
+        "label": "Gemini Pro Latest",
+        "description": "2026-02 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-3.1-pro-preview",
+        "label": "Gemini 3.1 Pro Preview",
+        "description": "2026-02 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-3-flash-preview",
+        "label": "Gemini 3 Flash Preview",
+        "description": "2025-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-2.5-flash-lite",
+        "label": "Gemini 2.5 Flash-Lite",
+        "description": "2025-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-3.1-flash-live-preview",
+        "label": "Gemini 3.1 Flash Live Preview",
+        "description": "2026-03 \u00b7 131k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "google/gemini-3.1-pro-preview-customtools",
+        "label": "Gemini 3.1 Pro Preview Custom Tools",
+        "description": "2026-02 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      }
+    ],
+    "openrouter": [
+      {
+        "value": "openrouter/mistralai/mistral-5-nano",
+        "label": "Mistral 5 Nano",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/mistralai/mistral-5-flash",
+        "label": "Mistral 5 Flash",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/scaledown/toolcall-fast:free",
+        "label": "Toolcall Fast (free)",
+        "description": "2026-12 \u00b7 100k ctx \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+        "label": "DeepSeek V4.1 Flash 1214",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.3-astra",
+        "label": "GPT-6.3 Astra",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-ember-1.1",
+        "label": "Muse Ember 1.1",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen4-35b-a3b",
+        "label": "Qwen4 35B-A3B",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/juice/juice-1",
+        "label": "Juice 1",
+        "description": "2026-12 \u00b7 32k ctx"
+      },
+      {
+        "value": "openrouter/upstage/solar-mini-4-5",
+        "label": "Solar Mini 4.5",
+        "description": "2026-12 \u00b7 524k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/minimax/minimax-m4",
+        "label": "MiniMax-M4",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/recursive/flint-v1.1:free",
+        "label": "Flint 1.1 (free)",
+        "description": "2026-12 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/stepfun/step-5",
+        "label": "Step 5",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/scaledown/toolcall:free",
+        "label": "Toolcall (free)",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 tools"
+      },
+      {
+        "value": "openrouter/amazon/ergo-1.0",
+        "label": "Ergo 1.0",
+        "description": "2026-12 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~moonshotai/kimi-pro-latest",
+        "label": "Kimi Pro Latest",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~google/gemini-neon-latest",
+        "label": "Gemini Neon Latest",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~google/gemini-hydrogen-latest",
+        "label": "Gemini Hydrogen Latest",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~google/gemini-carbon-latest",
+        "label": "Gemini Carbon Latest",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/upstage/solar-pro-4-contributor",
+        "label": "Solar Pro 4 Contributor",
+        "description": "2026-11 \u00b7 524k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/inclusionai/ling-3.2-air",
+        "label": "Ling 3.2 Air",
+        "description": "2026-11 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.4",
+        "label": "GLM-5.4",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/thinkingmachines/inkling-2-mini",
+        "label": "Inkling 2 Mini",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/radixark/daisyrose-27b",
+        "label": "DaisyRose-27B",
+        "description": "2026-11 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-4-neon",
+        "label": "Gemini 4 Neon",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.2-sol-pro",
+        "label": "GPT-6.2 Sol Pro",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.2-sol",
+        "label": "GPT-6.2 Sol",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.2-astra-pro",
+        "label": "GPT-6.2 Astra Pro",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/tencent/hy4-flash",
+        "label": "Hy4 flash",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen4-max",
+        "label": "Qwen4 Max",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-4-hydrogen",
+        "label": "Gemini 4 Hydrogen",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-4-carbon",
+        "label": "Gemini 4 Carbon",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/baidu/ernie-light-dt-1.0-intl",
+        "label": "ERNIE-Light-DT-1.0",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/baidu/ernie-5.5-flash-preview",
+        "label": "ERNIE-5.5-Flash-Preview",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-ember",
+        "label": "Muse Ember",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-fable-5.2",
+        "label": "Claude Fable 5.2",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/thinkingmachines/inkling-2-small",
+        "label": "Inkling 2 Small",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/kt/midm-k-3.0-pro",
+        "label": "Mi:dm K 3.0 Pro",
+        "description": "2026-11 \u00b7 261k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/inclusionai/ling-3.2-flash",
+        "label": "Ling 3.2 Flash",
+        "description": "2026-11 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-omni-1.2-flash",
+        "label": "Gemini Omni 1.2 Flash",
+        "description": "2026-11 \u00b7 131k ctx \u00b7 reasoning"
+      },
+      {
+        "value": "openrouter/tencent/hy4",
+        "label": "Hy4",
+        "description": "2026-11 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/ricursiveai/ripple-65b-preview",
+        "label": "Ripple 65B Preview",
+        "description": "2026-11 \u00b7 131k ctx \u00b7 reasoning"
+      },
+      {
+        "value": "openrouter/motif-technologies/motif-3",
+        "label": "Motif 3",
+        "description": "2026-11 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/particle-ai/particle-1",
+        "label": "Particle-1",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/liquid/lfm-3-1.7b:free",
+        "label": "LFM3-1.7B (free)",
+        "description": "2026-10 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/liquid/lfm-3-1.7b",
+        "label": "LFM3-1.7B",
+        "description": "2026-10 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.1-terra-pro",
+        "label": "GPT-6.1 Terra Pro",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/moonshotai/kimi-k3.1-pro",
+        "label": "Kimi K3.1 Pro",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/minimax/minimax-m3.1-flash",
+        "label": "MiniMax-M3.1-Flash",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "label": "DeepSeek V4.1 Flash 1017",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/prism-ml/ternary-bonsai-2-9b",
+        "label": "Ternary Bonsai 2 9B",
+        "description": "2026-10 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/elorian/glimpse",
+        "label": "Glimpse",
+        "description": "2026-10 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+        "label": "Nemotron 3.5 Super VL (free)",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3.5-super-vl",
+        "label": "Nemotron 3.5 Super VL",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-spark-open",
+        "label": "Muse Spark Open",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/scaledown/summarize",
+        "label": "Summarize",
+        "description": "2026-10 \u00b7 1M ctx"
+      },
+      {
+        "value": "openrouter/scaledown/extract",
+        "label": "Extract",
+        "description": "2026-10 \u00b7 1M ctx"
+      },
+      {
+        "value": "openrouter/liquid/lfm-2.5-24b-a2b",
+        "label": "LFM2.5-24B-A2B",
+        "description": "2026-10 \u00b7 128k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-4-argon",
+        "label": "Gemini 4 Argon",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-wonder",
+        "label": "Muse Wonder",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-haiku-5.5",
+        "label": "Claude Haiku 5.5",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/reflection/beam-1.0-501b-a23b",
+        "label": "Beam 1.0 501B A23B",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/mistralai/mistral-large-4-0",
+        "label": "Mistral Large 4",
+        "description": "2026-10 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.1-sol-pro",
+        "label": "GPT-6.1 Sol Pro",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6.1-sol",
+        "label": "GPT-6.1 Sol",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/inclusionai/ling-3.1-flash",
+        "label": "Ling 3.1 Flash",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-sonnet-5.5",
+        "label": "Claude Sonnet 5.5",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/xiaomi/mimo-v2.6-flash-mopd",
+        "label": "MiMo-V2.6-Flash-MOPD",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/perceptron/perceptron-mk1.5",
+        "label": "Perceptron Mk1.5",
+        "description": "2026-09 \u00b7 36k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.3-prime",
+        "label": "GLM 5.3 Prime",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.8-max-prime",
+        "label": "Qwen 3.8 Max Prime",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/aion-labs/aion-3.5-mini",
+        "label": "Aion 3.5 Mini",
+        "description": "2026-09 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/aion-labs/aion-3.5",
+        "label": "Aion 3.5",
+        "description": "2026-09 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/xiaomi/mimo-v2.6-pro-ultraspeed",
+        "label": "MiMo-V2.6-Pro-UltraSpeed",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/xiaomi/mimo-v2.6-pro",
+        "label": "MiMo-V2.6-Pro",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/xiaomi/mimo-v2.6-flash",
+        "label": "MiMo-V2.6-Flash",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6-sol-pro",
+        "label": "GPT-6 Sol Pro",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6-sol",
+        "label": "GPT-6 Sol",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6-luna-pro",
+        "label": "GPT-6 Luna Pro",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/fireworks/ember-1",
+        "label": "Ember-1",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-opus-5.5",
+        "label": "Claude Opus 5.5",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/x-ai/grok-4.7",
+        "label": "Grok 4.7",
+        "description": "2026-09 \u00b7 500k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.3-flashx",
+        "label": "GLM-5.3-FlashX",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/prism-ml/ternary-bonsai-2-27b",
+        "label": "Ternary Bonsai 2 27B",
+        "description": "2026-09 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.8-omni-flash",
+        "label": "Qwen3.8 Omni Flash",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~deepseek/deepseek-pro-latest",
+        "label": "DeepSeek Pro Latest",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~deepseek/deepseek-flash-latest",
+        "label": "DeepSeek Flash Latest",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~openai/gpt-terra-latest",
+        "label": "GPT Terra Latest",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~openai/gpt-sol-latest",
+        "label": "GPT Sol Latest",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~openai/gpt-luna-latest",
+        "label": "GPT Luna Latest",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~openai/gpt-astra-latest",
+        "label": "GPT Astra Latest",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/sakana/fugu-ultra-v2",
+        "label": "Fugu Ultra v2",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/sakana/fugu-max",
+        "label": "Fugu Max",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4.1-flash",
+        "label": "DeepSeek V4.1 Flash",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6-astra-pro",
+        "label": "GPT-6 Astra Pro",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-6-astra",
+        "label": "GPT-6 Astra",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.8-max-0902",
+        "label": "Qwen3.8 Max 0902",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-spark-1.3",
+        "label": "Muse Spark 1.3",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-3.8-flash",
+        "label": "Gemini 3.8 Flash",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-fable-5.1",
+        "label": "Claude Fable 5.1",
+        "description": "2026-09 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~z-ai/glm-flash-latest",
+        "label": "GLM Flash Latest",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-omni-1.1-flash",
+        "label": "Gemini Omni 1.1 Flash",
+        "description": "2026-08 \u00b7 131k ctx \u00b7 reasoning"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.3-flash",
+        "label": "GLM-5.3-Flash",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.8-flash",
+        "label": "Qwen3.8 Flash",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/ibm-granite/granite-4.2-8b",
+        "label": "Granite 4.2 8B",
+        "description": "2026-08 \u00b7 131k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4-flash-vision-exp",
+        "label": "DeepSeek V4 Flash Vision Exp",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~z-ai/glm-latest",
+        "label": "GLM Latest",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.3:free",
+        "label": "GLM 5.3 (free)",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.3",
+        "label": "GLM-5.3",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.8-27b",
+        "label": "Qwen3.8 27B",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4-pro-0813",
+        "label": "DeepSeek V4 Pro 0813",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/x-ai/grok-4.6",
+        "label": "Grok 4.6",
+        "description": "2026-08 \u00b7 500k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.8-2.4t-a95b",
+        "label": "Qwen3.8 2.4T A95B",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3.5-lightning:free",
+        "label": "Nemotron 3.5 Lightning (free)",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3.5-lightning",
+        "label": "Nemotron 3.5 Lightning 30B A3B",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-glimmer-30b",
+        "label": "Muse Glimmer 30B",
+        "description": "2026-08 \u00b7 131k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/upstage/solar-pro4",
+        "label": "Solar Pro 4",
+        "description": "2026-08 \u00b7 524k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-spark-1.2",
+        "label": "Muse Spark 1.2",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/sakana/sakana-namazu",
+        "label": "Sakana Namazu",
+        "description": "2026-08 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~deepseek/deepseek-v4-flash-latest",
+        "label": "DeepSeek V4 Flash Latest",
+        "description": "2026-08 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4-flash-0731",
+        "label": "DeepSeek V4 Flash 0731",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-opus-5",
+        "label": "Claude Opus 5",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/inclusionai/ling-3.0-flash",
+        "label": "Ling 3.0 Flash",
+        "description": "2026-07 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-3.5-flash-lite",
+        "label": "Gemini 3.5 Flash Lite",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/moonshotai/kimi-k3",
+        "label": "Kimi K3",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/thinkingmachines/inkling",
+        "label": "Inkling",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.7-flash",
+        "label": "Qwen3.7 Flash",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.6-terra-pro",
+        "label": "GPT-5.6 Terra Pro",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.6-terra",
+        "label": "GPT-5.6 Terra",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.6-sol-pro",
+        "label": "GPT-5.6 Sol Pro",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.6-sol",
+        "label": "GPT-5.6 Sol",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.6-luna-pro",
+        "label": "GPT-5.6 Luna Pro",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.6-luna",
+        "label": "GPT-5.6 Luna",
+        "description": "2026-07 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~x-ai/grok-latest",
+        "label": "Grok Latest",
+        "description": "2026-07 \u00b7 500k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/x-ai/grok-4.5",
+        "label": "Grok 4.5",
+        "description": "2026-07 \u00b7 500k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-sonnet-5",
+        "label": "Claude Sonnet 5",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/bytedance-seed/seed-2-1-turbo",
+        "label": "Seed 2.1 Turbo",
+        "description": "2026-06 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.2",
+        "label": "GLM-5.2",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/sakana/fugu-ultra",
+        "label": "Fugu Ultra",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openrouter/fusion",
+        "label": "Fusion",
+        "description": "2026-06 \u00b7 1M ctx"
+      },
+      {
+        "value": "openrouter/moonshotai/kimi-k2.7-code",
+        "label": "Kimi K2.7 Code",
+        "description": "2026-06 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~anthropic/claude-fable-latest",
+        "label": "Claude Fable Latest",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-fable-5",
+        "label": "Claude Fable 5",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "label": "Nemotron 3 Ultra (free)",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3-ultra-550b-a55b",
+        "label": "Nemotron 3 Ultra 550B A55B",
+        "description": "2026-06 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.7-plus",
+        "label": "Qwen3.7 Plus",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/minimax/minimax-m3",
+        "label": "MiniMax-M3",
+        "description": "2026-06 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/stepfun/step-3.7-flash",
+        "label": "Step 3.7 Flash",
+        "description": "2026-05 \u00b7 256k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/anthropic/claude-opus-4.8",
+        "label": "Claude Opus 4.8",
+        "description": "2026-05 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/tencent/hy-mt2-7b",
+        "label": "Hy-MT2-7B",
+        "description": "2026-05 \u00b7 8k ctx"
+      },
+      {
+        "value": "openrouter/tencent/hy-mt2-30b-a3b",
+        "label": "Hy-MT2-30B-A3B",
+        "description": "2026-05 \u00b7 8k ctx"
+      },
+      {
+        "value": "openrouter/tencent/hy-mt2-1.8b",
+        "label": "Hy-MT2-1.8B",
+        "description": "2026-05 \u00b7 8k ctx"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.7-max",
+        "label": "Qwen3.7 Max",
+        "description": "2026-05 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/cohere/command-a-plus",
+        "label": "Command A+",
+        "description": "2026-05 \u00b7 192k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemini-3.5-flash",
+        "label": "Gemini 3.5 Flash",
+        "description": "2026-05 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/aion-labs/aion-3.0-mini",
+        "label": "Aion-3.0-Mini",
+        "description": "2026-05 \u00b7 131k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/perceptron/perceptron-mk1",
+        "label": "Perceptron Mk1",
+        "description": "2026-05 \u00b7 32k ctx \u00b7 reasoning"
+      },
+      {
+        "value": "openrouter/google/gemini-3.1-flash-lite",
+        "label": "Gemini 3.1 Flash Lite",
+        "description": "2026-05 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-chat-latest",
+        "label": "GPT Chat Latest",
+        "description": "2026-05 \u00b7 400k ctx \u00b7 tools"
+      },
+      {
+        "value": "openrouter/aion-labs/aion-3.0",
+        "label": "Aion-3.0",
+        "description": "2026-05 \u00b7 131k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "label": "Nemotron 3 Nano Omni (free)",
+        "description": "2026-04 \u00b7 256k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~openai/gpt-mini-latest",
+        "label": "GPT Mini Latest",
+        "description": "2026-04 \u00b7 400k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~moonshotai/kimi-latest",
+        "label": "Kimi Latest",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~google/gemini-pro-latest",
+        "label": "Gemini Pro Latest",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~google/gemini-flash-latest",
+        "label": "Gemini Flash Latest",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~anthropic/claude-sonnet-latest",
+        "label": "Claude Sonnet Latest",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~anthropic/claude-haiku-latest",
+        "label": "Claude Haiku Latest",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.6-flash",
+        "label": "Qwen3.6 Flash",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.5-plus-20260420",
+        "label": "Qwen3.5 Plus 2026-04-20",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4-pro",
+        "label": "DeepSeek V4 Pro",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/deepseek/deepseek-v4-flash",
+        "label": "DeepSeek V4 Flash",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.5-pro",
+        "label": "GPT-5.5 Pro",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.5",
+        "label": "GPT-5.5",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.6-27b",
+        "label": "Qwen3.6 27B",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/~anthropic/claude-opus-latest",
+        "label": "Claude Opus Latest",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openrouter/pareto-code",
+        "label": "Pareto Code Router",
+        "description": "2026-04 \u00b7 2M ctx"
+      },
+      {
+        "value": "openrouter/moonshotai/kimi-k2.6",
+        "label": "Kimi K2.6",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/x-ai/grok-4.3",
+        "label": "Grok 4.3",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.6-35b-a3b",
+        "label": "Qwen3.6 35B-A3B",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/inference-net/schematron-v2-turbo",
+        "label": "Schematron V2 Turbo",
+        "description": "2026-04 \u00b7 128k ctx"
+      },
+      {
+        "value": "openrouter/inference-net/schematron-v2-small",
+        "label": "Schematron V2 Small",
+        "description": "2026-04 \u00b7 128k ctx"
+      },
+      {
+        "value": "openrouter/anthropic/claude-opus-4.7",
+        "label": "Claude Opus 4.7",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/meta/muse-spark-1.1",
+        "label": "Muse Spark 1.1",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5.1",
+        "label": "GLM-5.1",
+        "description": "2026-04 \u00b7 204k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5v-turbo",
+        "label": "GLM-5V-Turbo",
+        "description": "2026-04 \u00b7 202k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/qwen/qwen3.6-plus",
+        "label": "Qwen3.6 Plus",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemma-4-31b-it:free",
+        "label": "Gemma 4 31B (free)",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemma-4-31b-it",
+        "label": "Gemma 4 31B IT",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemma-4-26b-a4b-it:free",
+        "label": "Gemma 4 26B A4B  (free)",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/google/gemma-4-26b-a4b-it",
+        "label": "Gemma 4 26B A4B IT",
+        "description": "2026-04 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/x-ai/grok-4.20",
+        "label": "Grok 4.20",
+        "description": "2026-03 \u00b7 2M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/minimax/minimax-m2.7",
+        "label": "MiniMax-M2.7",
+        "description": "2026-03 \u00b7 196k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.4-nano",
+        "label": "GPT-5.4 nano",
+        "description": "2026-03 \u00b7 400k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/openai/gpt-5.4-mini",
+        "label": "GPT-5.4 mini",
+        "description": "2026-03 \u00b7 400k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/mistralai/mistral-small-2603",
+        "label": "Mistral Small 4",
+        "description": "2026-03 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/z-ai/glm-5-turbo",
+        "label": "GLM-5-Turbo",
+        "description": "2026-03 \u00b7 202k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "openrouter/rekaai/reka-edge",
+        "label": "Reka Edge",
+        "description": "2026-03 \u00b7 16k ctx \u00b7 tools"
+      },
+      {
+        "value": "openrouter/nvidia/nemotron-3-super-120b-a12b",
+        "label": "Nemotron 3 Super 120B A12B",
+        "description": "2026-03 \u00b7 262k ctx \u00b7 reasoning \u00b7 tools"
+      }
+    ],
+    "xai": [
+      {
+        "value": "xai/grok-4.7",
+        "label": "Grok 4.7",
+        "description": "2026-09 \u00b7 500k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "xai/grok-4.6",
+        "label": "Grok 4.6",
+        "description": "2026-08 \u00b7 500k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "xai/grok-4.5",
+        "label": "Grok 4.5",
+        "description": "2026-07 \u00b7 500k ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "xai/grok-4.3",
+        "label": "Grok 4.3",
+        "description": "2026-04 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "xai/grok-4.20-multi-agent-0309",
+        "label": "Grok 4.20 Multi-Agent",
+        "description": "2026-03 \u00b7 1M ctx \u00b7 reasoning"
+      },
+      {
+        "value": "xai/grok-4.20-0309-reasoning",
+        "label": "Grok 4.20 (Reasoning)",
+        "description": "2026-03 \u00b7 1M ctx \u00b7 reasoning \u00b7 tools"
+      },
+      {
+        "value": "xai/grok-4.20-0309-non-reasoning",
+        "label": "Grok 4.20 (Non-Reasoning)",
+        "description": "2026-03 \u00b7 1M ctx \u00b7 tools"
+      }
+    ],
+    "ollama": [
+      {
+        "value": "ollama/llama3.2",
+        "label": "Llama 3.2",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/llama3.1",
+        "label": "Llama 3.1",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/qwen2.5-coder",
+        "label": "Qwen 2.5 Coder",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/codellama",
+        "label": "Code Llama",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/mistral",
+        "label": "Mistral",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/gemma2",
+        "label": "Gemma 2",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/deepseek-coder-v2",
+        "label": "DeepSeek Coder V2",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/phi4",
+        "label": "Phi-4",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/llava",
+        "label": "LLaVA",
+        "description": "Local \u2022 Ollama"
+      },
+      {
+        "value": "ollama/moondream",
+        "label": "Moondream",
+        "description": "Local \u2022 Ollama"
+      }
+    ],
+    "lmstudio": [
+      {
+        "value": "lmstudio/llama-3.2-3b-instruct",
+        "label": "Llama 3.2 3B Instruct",
+        "description": "Local \u2022 LM Studio"
+      },
+      {
+        "value": "lmstudio/mistral-7b-instruct",
+        "label": "Mistral 7B Instruct",
+        "description": "Local \u2022 LM Studio"
+      },
+      {
+        "value": "lmstudio/phi-3-mini-4k-instruct",
+        "label": "Phi-3 Mini 4K Instruct",
+        "description": "Local \u2022 LM Studio"
+      },
+      {
+        "value": "lmstudio/qwen2.5-7b-instruct",
+        "label": "Qwen 2.5 7B Instruct",
+        "description": "Local \u2022 LM Studio"
+      },
+      {
+        "value": "lmstudio/gemma-2-9b-it",
+        "label": "Gemma 2 9B IT",
+        "description": "Local \u2022 LM Studio"
+      }
+    ],
+    "local": [
+      {
+        "value": "local/custom",
+        "label": "Custom Model",
+        "description": "OpenAI-compatible local endpoint"
+      }
+    ]
+  }
+}

@@ -3,6 +3,7 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
 
+use rand::RngCore;
 use serde_yaml::{Mapping, Value as YamlValue};
 
 use crate::error::ClawError;
@@ -176,9 +177,69 @@ fn hermes_maintenance_command(action: &str) -> Result<&'static str, String> {
     }
 }
 
-const HERMES_GATEWAY_BACKGROUND_COMMAND: &str = "(mkdir -p \"$HERMES_HOME/logs\"; hermes gateway stop >/dev/null 2>&1 || true; nohup hermes gateway > \"$HERMES_HOME/logs/gateway.log\" 2>&1 < /dev/null & disown) >/dev/null 2>&1";
+pub const HERMES_GATEWAY_BACKGROUND_COMMAND: &str = "(mkdir -p \"$HERMES_HOME/logs\"; hermes gateway stop >/dev/null 2>&1 || true; if hermes gateway run --help 2>/dev/null | grep -q -- '--replace'; then nohup hermes gateway run --replace > \"$HERMES_HOME/logs/gateway.log\" 2>&1 < /dev/null & else nohup hermes gateway > \"$HERMES_HOME/logs/gateway.log\" 2>&1 < /dev/null & fi; disown) >/dev/null 2>&1";
 
-const HERMES_INSTALL_COMMAND: &str = "curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash -s -- --skip-setup --dir \"$HERMES_HOME/hermes-agent\"";
+pub const HERMES_INSTALL_COMMAND: &str = "curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash -s -- --channel stable --skip-setup --no-gateway-service --hermes-home \"$HERMES_HOME\" --dir \"$HERMES_HOME/hermes-agent\"";
+
+const WEAK_API_SERVER_KEYS: &[&str] = &[
+    "clawnetes-hermes",
+    "changeme",
+    "secret",
+    "password",
+    "default",
+    "apikey",
+    "api-key",
+    "token",
+    "placeholder",
+    "hermes",
+    "test",
+];
+
+fn generate_hermes_api_server_key() -> String {
+    let mut bytes = [0u8; 32];
+    rand::thread_rng().fill_bytes(&mut bytes);
+    bytes.iter().map(|byte| format!("{:02x}", byte)).collect()
+}
+
+/// Hermes v1.0.7+ refuses to start the API server if `API_SERVER_KEY` is missing or weak.
+fn is_strong_api_server_key(key: &str) -> bool {
+    let trimmed = key.trim();
+    if trimmed.len() < 32 {
+        return false;
+    }
+    let lowered = trimmed.to_ascii_lowercase();
+    if WEAK_API_SERVER_KEYS.iter().any(|weak| lowered == *weak) {
+        return false;
+    }
+    let mut chars = trimmed.chars();
+    if let Some(first) = chars.next() {
+        if chars.all(|ch| ch == first) {
+            return false;
+        }
+    }
+    true
+}
+
+fn resolve_strong_api_server_key(configured: Option<&str>, existing: Option<&str>) -> String {
+    if let Some(candidate) = configured.map(str::trim).filter(|value| !value.is_empty()) {
+        if is_strong_api_server_key(candidate) {
+            return candidate.to_string();
+        }
+    }
+    if let Some(current) = existing.map(str::trim).filter(|value| is_strong_api_server_key(value)) {
+        return current.to_string();
+    }
+    generate_hermes_api_server_key()
+}
+
+pub fn parse_hermes_version_output(output: &str) -> String {
+    output
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .unwrap_or("")
+        .to_string()
+}
 
 const HERMES_CORS_PATCH_COMMAND: &str = r#"python3 <<'__CLAWNETES_CORS_PATCH__'
 import os
@@ -422,7 +483,7 @@ fn parse_hermes_meta(contents: &str) -> HermesClawnetesMeta {
     serde_json::from_str(contents).unwrap_or_default()
 }
 
-fn build_structured_hermes_files(
+pub fn build_structured_hermes_files(
     config: &AgentConfig,
     existing_yaml: &str,
     existing_env: &str,
@@ -548,6 +609,12 @@ fn build_structured_hermes_files(
         .filter(|token| !token.trim().is_empty())
         .unwrap_or_else(|| config.api_key.clone());
 
+    let existing_env_map = parse_dotenv(existing_env);
+    let resolved_api_server_key = resolve_strong_api_server_key(
+        config.hermes_api_server_key.as_deref(),
+        existing_env_map.get("API_SERVER_KEY").map(String::as_str),
+    );
+
     let mut env_updates = vec![
         (
             "API_SERVER_ENABLED",
@@ -565,10 +632,7 @@ fn build_structured_hermes_files(
             config.gateway_port.unwrap_or(DEFAULT_API_PORT).to_string(),
         ),
         ("API_SERVER_HOST", DEFAULT_API_HOST.to_string()),
-        (
-            "API_SERVER_KEY",
-            config.hermes_api_server_key.clone().unwrap_or_default(),
-        ),
+        ("API_SERVER_KEY", resolved_api_server_key),
         (
             "TELEGRAM_BOT_TOKEN",
             config.telegram_token.clone().unwrap_or_default(),
@@ -845,6 +909,14 @@ fn get_config_with<E: CommandExecutor>(executor: &E) -> Result<CurrentConfig, Cl
         hermes_api_server_cors_origins: api_server_cors_origins,
         hermes_raw_config_yaml: Some(yaml_str),
         hermes_raw_env: Some(env_str),
+        nod_public_url: None,
+        nod_auth_token: None,
+        nod_server_memory: None,
+        nod_browser_memory: None,
+        nod_workspace_memory: None,
+        nod_model_base_url: None,
+        nod_telegram_allowed_user_id: None,
+        nod_raw_env: None,
     })
 }
 
@@ -859,21 +931,46 @@ fn prepare_chat_bootstrap_with<E: CommandExecutor>(
         "cat \"$HERMES_HOME/.env\" 2>/dev/null || true",
     )?;
     let env = parse_dotenv(&env_str);
-    let api_key = env
-        .get("API_SERVER_KEY")
-        .cloned()
-        .unwrap_or_else(|| "clawnetes-hermes".to_string());
+    let existing_key = env.get("API_SERVER_KEY").map(String::as_str);
+    let api_key = if existing_key.map(is_strong_api_server_key).unwrap_or(false) {
+        existing_key.unwrap().trim().to_string()
+    } else {
+        // Ensure upgraded Hermes v1.0.7+ installations always have a strong API_SERVER_KEY
+        // before attempting to start the gateway.
+        let generated = generate_hermes_api_server_key();
+        let updated_env = update_env_contents(
+            &env_str,
+            &[
+                ("API_SERVER_ENABLED", "true".to_string()),
+                ("API_SERVER_KEY", generated.clone()),
+            ],
+        );
+        let _ = write_hermes_file(executor, &home, ".env", &updated_env);
+        generated
+    };
 
     // Automatically start the Hermes API service if it's not listening on the target environment.
+    let health_cmd = format!(
+        "curl -s -m 2 http://127.0.0.1:{}/health",
+        config.gateway_port
+    );
     let is_running = executor
-        .run(&format!("curl -s -m 2 http://127.0.0.1:{}/health", config.gateway_port))
+        .run(&health_cmd)
         .map(|out| out.contains("\"status\"") || out.contains("ok"))
         .unwrap_or(false);
 
     if !is_running {
         let _ = start_gateway_with(executor);
-        // Give it a moment to boot
-        std::thread::sleep(std::time::Duration::from_secs(2));
+        for _ in 0..16 {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            let ready = executor
+                .run(&health_cmd)
+                .map(|out| out.contains("\"status\"") || out.contains("ok"))
+                .unwrap_or(false);
+            if ready {
+                break;
+            }
+        }
     }
 
     Ok(GatewayChatBootstrap {
@@ -948,14 +1045,14 @@ pub fn get_version(remote: Option<&RemoteInfo>) -> Result<String, String> {
         let home = hermes_home(&executor).map_err(String::from)?;
         return hermes_run(&executor, &home, "hermes --version")
             .or_else(|_| executor.run("hermes --version"))
-            .map(|output| output.trim().to_string())
+            .map(|output| parse_hermes_version_output(&output))
             .map_err(String::from);
     }
 
     let home = hermes_home(&LocalExecutor).map_err(String::from)?;
     hermes_run(&LocalExecutor, &home, "hermes --version")
         .or_else(|_| LocalExecutor.run("hermes --version"))
-        .map(|output| output.trim().to_string())
+        .map(|output| parse_hermes_version_output(&output))
         .map_err(String::from)
 }
 
@@ -1089,6 +1186,15 @@ mod tests {
             hermes_raw_config_yaml: None,
             hermes_raw_env: None,
             hermes_apply_raw_files: Some(false),
+            nod_public_url: None,
+            nod_auth_token: None,
+            nod_server_memory: None,
+            nod_browser_memory: None,
+            nod_workspace_memory: None,
+            nod_model_base_url: None,
+            nod_telegram_allowed_user_id: None,
+            nod_raw_env: None,
+            nod_apply_raw_env: None,
         }
     }
 
@@ -1173,9 +1279,41 @@ mod tests {
     #[test]
     fn install_command_skips_interactive_hermes_setup() {
         assert!(HERMES_INSTALL_COMMAND.contains("bash -s --"));
+        assert!(HERMES_INSTALL_COMMAND.contains("--channel stable"));
         assert!(HERMES_INSTALL_COMMAND.contains("--skip-setup"));
+        assert!(HERMES_INSTALL_COMMAND.contains("--no-gateway-service"));
+        assert!(HERMES_INSTALL_COMMAND.contains("--hermes-home \"$HERMES_HOME\""));
         assert!(HERMES_INSTALL_COMMAND.contains("--dir \"$HERMES_HOME/hermes-agent\""));
         assert!(!HERMES_INSTALL_COMMAND.ends_with("| bash"));
+    }
+
+    #[test]
+    fn strong_api_server_key_auto_generates_for_empty_or_weak_values() {
+        assert!(!is_strong_api_server_key(""));
+        assert!(!is_strong_api_server_key("clawnetes-hermes"));
+        assert!(!is_strong_api_server_key("short-key"));
+        assert!(!is_strong_api_server_key(&"a".repeat(64)));
+
+        let generated = resolve_strong_api_server_key(Some(""), None);
+        assert_eq!(generated.len(), 64);
+        assert!(is_strong_api_server_key(&generated));
+
+        let preserved = resolve_strong_api_server_key(Some(""), Some(&generated));
+        assert_eq!(preserved, generated);
+
+        let custom = "0123456789abcdef0123456789abcdef0123456789abcdef";
+        assert_eq!(
+            resolve_strong_api_server_key(Some(custom), Some(&generated)),
+            custom
+        );
+    }
+
+    #[test]
+    fn parse_hermes_version_output_takes_first_non_empty_line() {
+        assert_eq!(
+            parse_hermes_version_output("\n  hermes-agent v1.0.7\nUpdate available\n"),
+            "hermes-agent v1.0.7"
+        );
     }
 
     #[test]

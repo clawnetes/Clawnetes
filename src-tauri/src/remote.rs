@@ -74,7 +74,12 @@ pub async fn setup_remote_openclaw(
     let sudo_prefix = if is_root { "" } else { "sudo " };
     let nvm_prefix = get_env_prefix(&os_type);
 
-    if os_type == "Linux" && executor.run("node -v").is_err() {
+    let node_supported = executor
+        .run(&format!("{}node -v", nvm_prefix))
+        .map(|output| crate::install::is_supported_openclaw_node_version(&output))
+        .unwrap_or(false);
+
+    if os_type == "Linux" && !node_supported {
         let install_curl = format!(
             "{}apt-get update && {}apt-get install -y curl",
             sudo_prefix, sudo_prefix
@@ -84,19 +89,22 @@ pub async fn setup_remote_openclaw(
             .map_err(|e| ClawError::System(format!("Failed to install curl: {}", e)))?;
 
         let setup_cmd = if is_root {
-            "curl -fsSL https://deb.nodesource.com/setup_22.x | bash -"
+            format!("curl -fsSL {} | bash -", crate::install::NODESOURCE_SETUP_24_URL)
         } else {
-            "curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -"
+            format!(
+                "curl -fsSL {} | sudo -E bash -",
+                crate::install::NODESOURCE_SETUP_24_URL
+            )
         };
         executor
-            .run(setup_cmd)
-            .map_err(|e| ClawError::System(format!("Failed to setup NodeSource: {}", e)))?;
+            .run(&setup_cmd)
+            .map_err(|e| ClawError::System(format!("Failed to setup NodeSource Node 24: {}", e)))?;
 
         let install_node = format!("{}apt-get install -y nodejs", sudo_prefix);
         executor
             .run(&install_node)
-            .map_err(|e| ClawError::System(format!("Failed to install Node.js: {}", e)))?;
-    } else if os_type == "Darwin" && executor.run("node -v").is_err() {
+            .map_err(|e| ClawError::System(format!("Failed to install Node.js 24: {}", e)))?;
+    } else if os_type == "Darwin" && !node_supported {
         if executor.run("command -v brew").is_err() {
             let install_brew = "NONINTERACTIVE=1 /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"";
             executor
@@ -110,23 +118,30 @@ pub async fn setup_remote_openclaw(
             let _ = executor.run(configure_shell);
         }
 
-        let install_node = "eval \"$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)\"; brew install node";
-        executor.run(install_node).map_err(|e| {
-            ClawError::System(format!("Failed to install Node.js via Homebrew: {}", e))
+        let install_node = format!(
+            "eval \"$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)\"; brew install node@{major} && brew link --overwrite --force node@{major}",
+            major = crate::install::OPENCLAW_NODE_MAJOR_LINE
+        );
+        executor.run(&install_node).map_err(|e| {
+            ClawError::System(format!("Failed to install Node.js 24 via Homebrew: {}", e))
         })?;
     }
 
-    let check_claw_cmd = if os_type == "Linux" {
-        "export NVM_DIR=\"$HOME/.nvm\"; [ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\"; openclaw --version".to_string()
-    } else {
-        "eval \"$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)\"; openclaw --version".to_string()
-    };
+    let check_claw_cmd = format!("{}openclaw --version", nvm_prefix);
 
     if executor.run(&check_claw_cmd).is_err() {
         let install_claw_cmd = if os_type == "Linux" {
-            format!("{}npm install -g openclaw@2026.4.8", sudo_prefix)
+            format!(
+                "{}{}",
+                nvm_prefix,
+                crate::install::openclaw_npm_install_command(sudo_prefix)
+            )
         } else {
-            "eval \"$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)\"; npm install -g openclaw@2026.4.8".to_string()
+            format!(
+                "{}{}",
+                nvm_prefix,
+                crate::install::openclaw_npm_install_command("")
+            )
         };
         executor
             .run(&install_claw_cmd)
@@ -141,12 +156,18 @@ pub async fn setup_remote_openclaw(
     let agents_dir = format!("{}/agents/main/agent", openclaw_root);
 
     if config.preserve_state != Some(true) {
-        let _ = executor.run(&format!("{}openclaw gateway stop || true", nvm_prefix));
         let _ = executor.run(&format!(
-            "{}openclaw gateway install --force --profile messaging",
-            nvm_prefix
+            "{}openclaw gateway stop --force || {}openclaw gateway stop || true",
+            nvm_prefix, nvm_prefix
         ));
-        let _ = executor.run(&format!("{}openclaw gateway stop || true", nvm_prefix));
+        let _ = executor.run(&format!(
+            "{}openclaw gateway install --force --allow-unconfigured || {}openclaw gateway install --force",
+            nvm_prefix, nvm_prefix
+        ));
+        let _ = executor.run(&format!(
+            "{}openclaw gateway stop --force || {}openclaw gateway stop || true",
+            nvm_prefix, nvm_prefix
+        ));
     }
 
     executor.mkdir_p(&workspace)?;
@@ -228,13 +249,17 @@ pub async fn setup_remote_openclaw(
         .unwrap_or_else(|| "token".to_string());
     let tailscale_mode = config.tailscale_mode.unwrap_or_else(|| "off".to_string());
 
+    let allowed_models: Vec<String> =
+        build_effective_models_catalog(&persisted_primary_model, &persisted_fallback_models)
+            .into_iter()
+            .map(|(k, _)| k)
+            .collect();
     let mut defaults_obj = serde_json::json!({
         "maxConcurrent": 4,
         "subagents": { "maxConcurrent": 8 },
-        "compaction": { "mode": "safeguard" },
         "workspace": workspace,
         "model": { "primary": persisted_primary_model },
-        "models": build_effective_models_catalog(&persisted_primary_model, &persisted_fallback_models)
+        "modelPolicy": { "allow": allowed_models }
     });
 
     if !persisted_fallback_models.is_empty() {
@@ -246,38 +271,6 @@ pub async fn setup_remote_openclaw(
                 "fallbacks".to_string(),
                 serde_json::to_value(&persisted_fallback_models)?,
             );
-        }
-    }
-
-    if let Some(hb_mode) = config.heartbeat_mode.as_deref() {
-        match hb_mode {
-            "never" => {
-                if let Some(obj) = defaults_obj.as_object_mut() {
-                    obj.insert(
-                        "heartbeat".to_string(),
-                        serde_json::json!({ "enabled": false }),
-                    );
-                }
-            }
-            "idle" => {
-                if let Some(obj) = defaults_obj.as_object_mut() {
-                    obj.insert(
-                        "heartbeat".to_string(),
-                        serde_json::json!({
-                            "mode": "idle",
-                            "timeout": config.idle_timeout_ms.unwrap_or(3600000)
-                        }),
-                    );
-                }
-            }
-            interval => {
-                if let Some(obj) = defaults_obj.as_object_mut() {
-                    obj.insert(
-                        "heartbeat".to_string(),
-                        serde_json::json!({ "every": interval }),
-                    );
-                }
-            }
         }
     }
 
@@ -293,7 +286,7 @@ pub async fn setup_remote_openclaw(
         }
     }
 
-    let mut agents_list = Vec::new();
+    let mut agents_entries = serde_json::Map::new();
     let mut has_main = false;
 
     if let Some(agents) = &config.agents {
@@ -303,7 +296,6 @@ pub async fn setup_remote_openclaw(
             }
 
             let mut agent_obj = serde_json::json!({
-                "id": agent.id,
                 "name": agent.name,
                 "workspace": format!("{}/.openclaw/agents/{}/workspace", remote_home, agent.id),
                 "agentDir": format!("{}/.openclaw/agents/{}/agent", remote_home, agent.id),
@@ -331,13 +323,12 @@ pub async fn setup_remote_openclaw(
             }
 
             apply_agent_overrides(&mut agent_obj, agent);
-            agents_list.push(agent_obj);
+            agents_entries.insert(agent.id.clone(), agent_obj);
         }
     }
 
     if !has_main {
         let mut main_obj = serde_json::json!({
-            "id": "main",
             "default": true,
             "name": config.agent_name,
             "workspace": workspace,
@@ -356,7 +347,7 @@ pub async fn setup_remote_openclaw(
             }
         }
 
-        agents_list.insert(0, main_obj);
+        agents_entries.insert("main".to_string(), main_obj);
     }
 
     let mut auth_profiles = serde_json::Map::new();
@@ -368,23 +359,47 @@ pub async fn setup_remote_openclaw(
         }),
     );
 
+    let mut env_vars = serde_json::Map::new();
+    for (prov, auth) in &provider_auths {
+        let tok = auth.token.trim();
+        if tok.is_empty() {
+            continue;
+        }
+        let env_name = match prov.as_str() {
+            "google" | "google-vertex" => Some("GEMINI_API_KEY"),
+            "anthropic" => Some("ANTHROPIC_API_KEY"),
+            "openai" | "openai-codex" => Some("OPENAI_API_KEY"),
+            "openrouter" => Some("OPENROUTER_API_KEY"),
+            "xai" => Some("XAI_API_KEY"),
+            _ => None,
+        };
+        if let Some(name) = env_name {
+            env_vars.insert(name.to_string(), serde_json::json!(tok));
+        }
+    }
+
     let mut config_val = serde_json::json!({
         "messages": { "ackReactionScope": "group-mentions" },
         "agents": {
             "defaults": defaults_obj,
-            "list": agents_list
+            "entries": agents_entries
         },
         "gateway": {
             "mode": "local",
             "port": gateway_port,
             "bind": gateway_bind,
             "auth": { "mode": gateway_auth_mode, "token": gateway_token },
-            "tailscale": { "mode": tailscale_mode, "resetOnExit": false }
+            "tailscale": { "mode": tailscale_mode }
         },
         "auth": {
             "profiles": auth_profiles
         }
     });
+    if !env_vars.is_empty() {
+        if let Some(obj) = config_val.as_object_mut() {
+            obj.insert("env".to_string(), serde_json::json!({ "vars": env_vars }));
+        }
+    }
 
     merge_enabled_plugin_entries(&mut config_val, &required_plugin_ids);
 
@@ -824,7 +839,10 @@ pub async fn setup_remote_openclaw(
     ));
     let _ =
         executor.run("systemctl --user reset-failed openclaw-gateway.service 2>/dev/null || true");
-    executor.run(&format!("{}openclaw gateway stop || true", nvm_prefix))?;
+    executor.run(&format!(
+        "{}openclaw gateway stop --force || {}openclaw gateway stop || true",
+        nvm_prefix, nvm_prefix
+    ))?;
     executor.run(&format!("{}openclaw gateway start", nvm_prefix))?;
 
     if let Some(agents) = &config.agents {
@@ -873,8 +891,8 @@ pub async fn apply_agent_config(
     // Read existing openclaw.json
     let mut config_json = read_remote_json(&executor, &openclaw_root);
 
-    // If config has agents, update agents list in openclaw.json
-    let mut agents_list = Vec::new();
+    // If config has agents, update agents entries in openclaw.json
+    let mut agents_entries = serde_json::Map::new();
     let mut has_main = false;
 
     if let Some(agents) = &config.agents {
@@ -884,7 +902,6 @@ pub async fn apply_agent_config(
             }
 
             let mut agent_obj = serde_json::json!({
-                "id": agent.id,
                 "name": agent.name,
                 "workspace": format!("{}/.openclaw/agents/{}/workspace", home, agent.id),
                 "agentDir": format!("{}/.openclaw/agents/{}/agent", home, agent.id),
@@ -911,15 +928,14 @@ pub async fn apply_agent_config(
                 }
             }
 
-            // Apply per-agent overrides (tools, heartbeat, subagents)
+            // Apply per-agent overrides (tools, subagents)
             apply_agent_overrides(&mut agent_obj, agent);
-            agents_list.push(agent_obj);
+            agents_entries.insert(agent.id.clone(), agent_obj);
         }
     }
 
     if !has_main {
         let mut main_obj = serde_json::json!({
-            "id": "main",
             "name": config.agent_name,
             "workspace": format!("{}/.openclaw/workspace", home),
             "agentDir": format!("{}/.openclaw/agents/main/agent", home),
@@ -937,17 +953,50 @@ pub async fn apply_agent_config(
             }
         }
 
-        agents_list.insert(0, main_obj);
+        agents_entries.insert("main".to_string(), main_obj);
     }
 
     if let Some(obj) = config_json.as_object_mut() {
         let agents_entry = obj
             .entry("agents".to_string())
             .or_insert(serde_json::json!({
-                "defaults": { "models": {} }
+                "defaults": {}
             }));
         if let Some(agents_obj) = agents_entry.as_object_mut() {
-            agents_obj.insert("list".to_string(), serde_json::json!(agents_list));
+            agents_obj.remove("list");
+            agents_obj.insert(
+                "entries".to_string(),
+                serde_json::Value::Object(agents_entries),
+            );
+        }
+        let mut env_vars = obj
+            .get("env")
+            .and_then(|e| e.get("vars"))
+            .and_then(|v| v.as_object())
+            .cloned()
+            .unwrap_or_default();
+        for (prov, auth) in &provider_auths {
+            let tok = auth.token.trim();
+            if tok.is_empty() {
+                continue;
+            }
+            let env_name = match prov.as_str() {
+                "google" | "google-vertex" => Some("GEMINI_API_KEY"),
+                "anthropic" => Some("ANTHROPIC_API_KEY"),
+                "openai" | "openai-codex" => Some("OPENAI_API_KEY"),
+                "openrouter" => Some("OPENROUTER_API_KEY"),
+                "xai" => Some("XAI_API_KEY"),
+                _ => None,
+            };
+            if let Some(name) = env_name {
+                env_vars.insert(name.to_string(), serde_json::json!(tok));
+            }
+        }
+        if !env_vars.is_empty() {
+            let env_entry = obj.entry("env".to_string()).or_insert(serde_json::json!({}));
+            if let Some(env_obj) = env_entry.as_object_mut() {
+                env_obj.insert("vars".to_string(), serde_json::Value::Object(env_vars));
+            }
         }
     }
 
@@ -956,17 +1005,23 @@ pub async fn apply_agent_config(
         .and_then(|a| a.get_mut("defaults"))
         .and_then(|d| d.as_object_mut())
     {
+        defaults.remove("models");
+        defaults.remove("heartbeat");
+        defaults.remove("compaction");
         defaults.insert(
             "model".to_string(),
             serde_json::json!({ "primary": persisted_primary_model }),
         );
-        defaults.insert(
-            "models".to_string(),
-            serde_json::Value::Object(build_effective_models_catalog(
-                &persisted_primary_model,
-                &persisted_fallback_models,
-            )),
-        );
+        let allow: Vec<String> = build_effective_models_catalog(
+            &persisted_primary_model,
+            &persisted_fallback_models,
+        )
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect();
+        if !allow.is_empty() {
+            defaults.insert("modelPolicy".to_string(), serde_json::json!({ "allow": allow }));
+        }
         if let Some(primary_model) = defaults.get_mut("model").and_then(|m| m.as_object_mut()) {
             if persisted_fallback_models.is_empty() {
                 primary_model.remove("fallbacks");
