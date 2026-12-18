@@ -1,119 +1,105 @@
 # <img src="public/images/logo.png" alt="Clawnetes Logo" width="48" height="48" align="center" style="margin-right: 8px;"> Clawnetes
 
-**The Native Installer for OpenClaw & Hermes Agent.**
+**The Native Desktop Control Plane for OpenClaw, Hermes Agent, and n8n Nod.**
 
-Forget the terminal. Clawnetes is a friendly wizard that installs, configures, and launches your AI agents in 2 minutes.
+Forget wrestling with shell scripts, Docker sockets, SSH tunnels, and config schemas. Clawnetes installs, configures, monitors, and chats with your AI agents locally or on remote Linux servers in minutes.
 
-If you'd like help us achieve the dream of an AI-first Company driven by a team of AI agents powered by OpenClaw and Hermes Agent, consider donating your desired amount to support Clawnetes's development. Thank you!
+If you'd like to help us achieve the dream of an AI-first company driven by a fleet of AI agents powered by OpenClaw, Hermes Agent, and n8n Nod, consider supporting Clawnetes's development. Thank you!
 
 [Donate to help Clawnetes' development](https://buy.stripe.com/bJe3cwdjT4cyeDZdCS7wA00)
 
-## 🚀 Supported Platforms
+## Supported Agent Platforms
+
+Clawnetes manages all three runtimes side-by-side across both **Local** and **Remote SSH** environments:
+
+- **OpenClaw (`2026.12+`)** — Native `agents.entries` & `modelPolicy` config schema, Node.js 24/26 prerequisite management, Protocol v4 WebSocket live streaming, workspace markdown editing (`IDENTITY.md`, `USER.md`, `SOUL.md`), multi-agent routing, sandbox/tool policies, Telegram & WhatsApp channels, and one-click auto-authenticated Control UI launch.
+- **Hermes Agent (`v1.0.x`)** — Managed Python runtime, YAML/`config.yaml` & `.env` editing, OpenAI-compatible API server with streaming runs, terminal backend & reasoning effort controls, and remote SSH tunneling.
+- **n8n Nod** — Self-hosted Docker stack (`compose.yaml` + `.env`) with automatic Docker Engine, Colima, OrbStack, Rancher Desktop, Docker Compose v2–v5, Buildx, and VM memory checks, one-click auto-authenticated Web UI launch, and live bidirectional conversation sync with the Nod Web UI.
+
+## Download & Install
 
 ### macOS
-1. Download the latest **`Clawnetes.dmg`** from the [Releases Page](../../releases).
-2. Open the file and drag Clawnetes to your Applications folder.
-3. **Important:** macOS may flag the app as damaged due to Gatekeeper. Run this command in Terminal to fix it:
+1. Download the latest **`Clawnetes_<version>_aarch64.dmg`** from the [Releases Page](https://github.com/clawnetes/Clawnetes/releases).
+2. Open the `.dmg` and drag **Clawnetes** to your `Applications` folder.
+3. **Important:** macOS Gatekeeper may flag unsigned builds on first launch. Run this once in Terminal:
    ```bash
    xattr -dr com.apple.quarantine /Applications/Clawnetes.app
    ```
-4. Launch Clawnetes from your Applications folder.
-5. Follow the wizard to choose your target platform (OpenClaw or Hermes Agent) and configure your environment.
-6. Click **"Open Web Dashboard"** when finished.
+4. Launch **Clawnetes**, pick **OpenClaw**, **Hermes Agent**, or **n8n Nod**, and follow the 4-stage Setup Studio (`Target` → `Preflight` → `Configure` → `Deploy`).
 
 ### Windows
-1. Download the latest **`.msi`** installer from the [Releases Page](../../releases).
-2. Run the installer to setup Clawnetes on your system.
-3. Open Clawnetes and follow the wizard instructions. *(Note: Hermes Agent on Windows uses a WSL2-managed workflow).*
+1. Download the latest **`Clawnetes_<version>_x64_en-US.msi`** installer from the [Releases Page](https://github.com/clawnetes/Clawnetes/releases).
+2. Run the installer and launch **Clawnetes**. *(OpenClaw and Hermes Agent on Windows use a WSL2-managed workflow; n8n Nod uses Docker Desktop / WSL2 Docker).*
 
-### Linux (Remote Installation)
-*Note: We do not currently provide a native local Linux installer (e.g., AppImage or .deb).*
+### Linux (Remote SSH)
+Native Linux desktop packages are not published yet, but you can provision and operate any remote Linux server directly from macOS or Windows:
+1. Open **Setup Studio** and select **Remote SSH**.
+2. Enter your server IP/hostname, SSH user, and private key (or password) and test the connection.
+3. Clawnetes handles dependency setup, native SFTP `0600` config deployment, service startup, and encrypted SSH port forwarding (`127.0.0.1:28789`) automatically.
 
-However, you can easily install your agent onto a remote Linux server! Simply run the **Clawnetes** app on your macOS or Windows machine, choose the **Remote/Cloud** environment option, and provide your Linux server's SSH details. Clawnetes will handle the complete installation and configuration remotely.
+## Key Features
 
-## ✨ Features
+### Control Plane & UX
+- **Operate-Mode Workspace:** Crisp Light, Dark, and Auto themes with an environment switcher showing live health dots, unified thread list, markdown chat transcript, and `⌘K` Command Palette.
+- **4-Stage Setup Studio:** Streamlined `1. Target` → `2. Preflight` → `3. Configure` → `4. Deploy` workflow with live streaming terminal output and collapsible platform-specific advanced options.
+- **Slide-Over Inspector:** Manage Overview, Settings, OpenClaw Workspace `.md` files, SSH tunnels, and Maintenance (`Repair`, `Audit`, `Update`, `Uninstall`) without leaving your conversation.
+- **One-Click Auto-Authenticated Web UIs:** Clicking **Open Web UI** mints a fresh one-time pairing URL for OpenClaw (`openclaw dashboard --no-open --json --browser-only`) or uses Nod's `#access=` claim flow so your browser connects immediately with no manual token pasting.
+- **Live Conversation Sync:** Conversations continued in either the OpenClaw Control UI or the n8n Nod Web UI automatically appear back in Clawnetes in real time.
 
-### Core Capabilities
-- **Native Chat Interface:** Built-in chat UI with real-time streaming, markdown rendering, thread management, and multi-agent routing.
-- **Dual Agent Platforms:** Choose between two powerful AI runtimes during setup:
-  - **OpenClaw:** The classic gateway workflow with deep native integrations and preset agent types.
-  - **Hermes Agent:** A powerful, API-server-backed agent platform.
-- **Agent Type Presets (OpenClaw):** Choose from pre-configured agent templates:
-  - **Coding Assistant** 👨‍💻 - Senior software engineer for code review, debugging, and development
-  - **Office Assistant** 🤵 - Executive assistant for email, calendar, tasks, and communications
-  - **Travel Planner** 🌍 - Expert travel agent for trip planning and logistics
-- **Business Function Templates:** Multi-agent orchestration for complex workflows.
-- **Multi-Provider Support:** Anthropic, OpenAI, Google, OpenRouter, xAI, Ollama, LM Studio, and custom local models.
-- **Advanced Security:** Sandbox modes, tool policies, and granular permission controls.
-- **Messaging Integration:** Telegram and WhatsApp channel support with QR pairing.
-- **Skills & Tools:** 50+ integrations including GitHub, Slack, Trello, Apple Notes, Himalaya email, and more.
-- **Scheduled Tasks:** Cron job configuration for automated agent workflows.
-- **Session Management:** Heartbeat modes, idle timeouts, and multi-agent coordination.
+### Fast Rust Core & Security
+- **Cached Native Execution:** Pure-Rust local `PATH` resolution (prioritizing `nvm` Node 24/26 & Homebrew `node@24`), instant Unix socket discovery for Colima / OrbStack / Docker Desktop / Rancher, and native `std::fs` + TCP health checks.
+- **Pooled SSH2 + Native SFTP:** Persistent SSH sessions with automatic reconnect and native SFTP file writes (`chmod 600`)—zero shell heredoc escaping issues.
+- **Shared API Key Vault:** Provider keys used by any agent are saved to a local mode-`0600` vault and discovered across local OpenClaw, Hermes, and Nod configs, making them automatically selectable for other agents without re-entering.
 
-### Installation & Deployment
-- **Auto-Dependency Check:** Verifies Node.js and required dependencies are ready
-- **Smart Wizard:** Step-by-step configuration with validation and error handling
-- **Remote Deployment:** Provision remote cloud instances securely over SSH directly from the UI
-- **Local & Cloud:** Deploy on your machine or remote Linux servers
-- **One-Click Launch:** Starts the agent and opens the web dashboard
-- **Maintenance Mode:** Repair, audit, update, or uninstall existing installations
+## Remote-Refreshable Model Catalog
 
-## 🤖 Supported Model Providers
-
-Clawnetes supports a wide range of AI model providers, giving you flexibility to choose the best models for your use case:
+Clawnetes ships with a bundled offline model catalog and supports one-click live refresh from [`models.dev`](https://models.dev/api.json) (with automatic fallback to OpenRouter's public catalog and optional `CLAWNETES_MODEL_MANIFEST_URL` override), sorted newest-first with context and capability metadata:
 
 ### Cloud Providers
-- **Anthropic** - Claude 3/3.5/3.7/4/4.5/4.6 (Haiku, Sonnet, Opus) with 200k-1M context
-- **OpenAI** - GPT-4, GPT-4 Turbo, GPT-4.1, GPT-4o, GPT-5.x series, o1/o3/o4 reasoning models
-- **Google** - Gemini 1.5/2.0/2.5/3/3.1 (Flash, Pro) with up to 1M context
-- **xAI** - Grok 2/3/4 series models
-- **OpenRouter** - Access to 100+ models from multiple providers through a unified API
-
+- **Google Gemini** — Gemini 4 (Neon, Hydrogen, Carbon), Gemini 3.8/3.6 Flash, Gemini 3.1 Pro, Gemma 4
+- **Anthropic** — Claude Fable 5.2, Claude 5.5 (Opus, Sonnet, Haiku), Claude 5, Claude 4.x
+- **OpenAI** — GPT-6.3 Astra, GPT-6.2 Sol/Astra, GPT-6.1 Terra/Sol, GPT-5.x series
+- **xAI** — Grok 4.7, Grok 4.6, Grok 4.5, Grok 4.3, Grok 4.20
+- **OpenRouter** — 200+ latest chat models across Mistral, DeepSeek, MiniMax, Kimi, GLM, Meta, Qwen, and more
 
 ### Local & Self-Hosted
-- **Ollama** - Run Llama, Mistral, and other open models locally
-- **LM Studio** - Local model hosting with custom base URL support
-- **Custom Local** - Connect to any OpenAI-compatible API endpoint
+- **Ollama** — Automatic local model detection with custom endpoint support
+- **LM Studio** — Local OpenAI-compatible server detection
+- **Custom OpenAI-Compatible** — Connect any local or hosted `/v1` endpoint
 
-### Authentication Methods
-- **API Keys** - Direct token-based authentication
-- **OAuth 2.0** - Secure browser-based authentication flow for supported providers
-- **Profile-based Auth** - Reuse existing OpenClaw authentication profiles
-- **Device Tokens** - Secure device-specific authentication
-
-Each provider supports model fallbacks, allowing you to configure backup models if your primary model is unavailable or rate-limited.
-
-## 🛠️ Developer Setup (Building from Source)
+## Developer Setup (Building from Source)
 
 **Prerequisites:**
-- Node.js (v20+)
-- Rust (Cargo) - Install from [rustup.rs](https://rustup.rs)
+- Node.js `v20+` (`v24+` recommended for local OpenClaw development)
+- Rust toolchain via [rustup.rs](https://rustup.rs)
 
 ```bash
-# 1. Clone the repo
-git clone https://github.com/aimodelscompass/Clawnetes.git
+# 1. Clone the repository
+git clone https://github.com/clawnetes/Clawnetes.git
 cd Clawnetes
 
 # 2. Install dependencies
-npm install
+npm ci
 
-# 3. Run in Development Mode (Launches the GUI)
+# 3. Run in development mode
 npm run tauri dev
 
-# 4. Build Production Binary
+# 4. Build production desktop bundle
 npm run tauri build
 
-# 5. Run Tests
-npm run test              # Unit tests
-npm run test:e2e          # E2E tests (requires built app)
+# 5. Run automated tests
+cargo test --manifest-path src-tauri/Cargo.toml  # Rust core & adapter tests
+npm test                                         # Vitest frontend & integration tests
+npm run test:e2e                                 # Playwright 3x2 Local & SSH E2E matrix
 ```
 
-## 🏗️ Architecture
-- **Frontend:** React 18 + TypeScript + Vite (The Wizard UI)
-- **Backend:** Rust + Tauri v2 (System calls, file writing, shell execution, SSH tunneling)
-- **State Management:** Custom reducer-based wizard state with 25+ configuration steps
-- **Testing:** Vitest for unit tests, Playwright for E2E tests
-- **Build System:** Vite for fast development, Tauri CLI for native builds
+## Architecture
+
+- **Frontend (`src/`):** React 18, TypeScript, Vite, Tailwind CSS — capability-driven platform registry (`src/core/platforms.ts`), race-free `ConnectionSupervisor` (`src/core/transports/supervisor.ts`), custom portal-rendered `Select` and `ApiKeyPicker` components, and modular views (`Sidebar`, `WorkspaceView`, `SetupStudio`, `InspectorDrawer`, `CommandPalette`).
+- **Backend (`src-tauri/src/`):** Rust + Tauri v2 — cached local environment & Docker discovery (`core/env.rs`), pooled SSH2 + SFTP (`core/ssh_pool.rs`), unified `ExecutionHost` (`core/host.rs`), `PlatformAdapter` trait (`core/adapter.rs`, `platforms/v2.rs`), live model catalog (`core/manifest.rs`), and mode-`0600` key vault (`core/keychain.rs`).
+- **CI & Releases (`.github/workflows/`):**
+  - `build.yml` runs on pushes and PRs to `main` to verify macOS `.dmg` and Windows `.msi` builds.
+  - `release.yml` (`Manual Release`) runs on `workflow_dispatch` with a version tag (e.g., `v1.0.0`) to build and publish both desktop installers to GitHub Releases.
 
 ---
 *Built by [AI Models Compass](https://x.com/aimodelscompass).*
