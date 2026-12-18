@@ -243,21 +243,8 @@ pub fn apply_agent_overrides(agent_obj: &mut serde_json::Value, agent: &AgentDat
         }
     }
 
-    // Add per-agent heartbeat if specified
-    if let Some(heartbeat_mode) = &agent.heartbeat_mode {
-        let heartbeat_value = match heartbeat_mode.as_str() {
-            "never" => serde_json::json!({ "enabled": false }),
-            "idle" => {
-                let timeout = agent.idle_timeout_ms.unwrap_or(300000); // 5 minutes default
-                serde_json::json!({ "mode": "idle", "timeout": timeout })
-            }
-            interval => serde_json::json!({ "every": interval }),
-        };
-
-        if let Some(agent_obj_map) = agent_obj.as_object_mut() {
-            agent_obj_map.insert("heartbeat".to_string(), heartbeat_value);
-        }
-    }
+    // Per-agent heartbeat was retired in OpenClaw 2026.12 (migrated to automations).
+    let _ = &agent.heartbeat_mode;
 }
 
 fn sync_agent_skills(
@@ -589,8 +576,10 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
     };
 
     if config.preserve_state != Some(true) {
-        let _ = shell_command("openclaw gateway stop");
-        let _ = shell_command("openclaw gateway install --force --profile messaging");
+        let _ = shell_command("openclaw gateway stop --force || openclaw gateway stop || true");
+        let _ = shell_command(
+            "openclaw gateway install --force --allow-unconfigured || openclaw gateway install --force",
+        );
     }
 
     let openclaw_root = format!("{}/.openclaw", home);
@@ -758,7 +747,7 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
     let gateway_auth_mode = config.gateway_auth_mode.as_deref().unwrap_or("token");
     let tailscale_mode = config.tailscale_mode.as_deref().unwrap_or("off");
 
-    let mut agents_list = Vec::new();
+    let mut agents_entries = serde_json::Map::new();
     let mut has_main = false;
 
     if let Some(agents) = &config.agents {
@@ -768,7 +757,6 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
             }
 
             let mut agent_obj = serde_json::json!({
-                "id": agent.id,
                 "name": agent.name,
                 "workspace": format!("{}/.openclaw/agents/{}/workspace", home, agent.id),
                 "agentDir": format!("{}/.openclaw/agents/{}/agent", home, agent.id),
@@ -796,13 +784,12 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
             }
 
             apply_agent_overrides(&mut agent_obj, agent);
-            agents_list.push(agent_obj);
+            agents_entries.insert(agent.id.clone(), agent_obj);
         }
     }
 
     if !has_main {
         let mut main_obj = serde_json::json!({
-            "id": "main",
             "name": config.agent_name,
             "workspace": format!("{}/.openclaw/workspace", home),
             "agentDir": format!("{}/.openclaw/agents/main/agent", home),
@@ -820,7 +807,7 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
             }
         }
 
-        agents_list.insert(0, main_obj);
+        agents_entries.insert("main".to_string(), main_obj);
     }
 
     let existing_config = {
@@ -849,29 +836,33 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
         let agents_entry = obj
             .entry("agents".to_string())
             .or_insert(serde_json::json!({
-                "defaults": { "models": {} }
+                "defaults": {}
             }));
         if let Some(a) = agents_entry.as_object_mut() {
             let defaults = a
                 .entry("defaults".to_string())
-                .or_insert(serde_json::json!({ "models": {} }));
+                .or_insert(serde_json::json!({}));
             if let Some(d) = defaults.as_object_mut() {
                 d.insert("maxConcurrent".to_string(), serde_json::json!(4));
                 d.insert(
                     "subagents".to_string(),
                     serde_json::json!({ "maxConcurrent": 8 }),
                 );
-                d.insert(
-                    "compaction".to_string(),
-                    serde_json::json!({ "mode": "safeguard" }),
-                );
+                // Strip retired 2026.12 keys if migrating an older config.
+                d.remove("compaction");
+                d.remove("heartbeat");
+                d.remove("models");
                 d.insert("workspace".to_string(), serde_json::json!(workspace));
                 d.insert(
                     "model".to_string(),
                     serde_json::json!({ "primary": persisted_primary_model }),
                 );
             }
-            a.insert("list".to_string(), serde_json::json!(agents_list));
+            a.remove("list");
+            a.insert(
+                "entries".to_string(),
+                serde_json::Value::Object(agents_entries),
+            );
         }
 
         let gateway_entry = obj
@@ -891,10 +882,43 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
             g.insert(
                 "tailscale".to_string(),
                 serde_json::json!({
-                    "mode": tailscale_mode,
-                    "resetOnExit": false
+                    "mode": tailscale_mode
                 }),
             );
+        }
+
+        // Write non-empty API keys into env.vars so OpenClaw 2026.12 immediately authenticates
+        // even before SQLite auth-profile migration runs.
+        let mut env_vars = obj
+            .get("env")
+            .and_then(|e| e.get("vars"))
+            .and_then(|v| v.as_object())
+            .cloned()
+            .unwrap_or_default();
+        for (provider, provider_auth) in &provider_auths {
+            let tok = provider_auth.token.trim();
+            if tok.is_empty() {
+                continue;
+            }
+            let env_name = match provider.as_str() {
+                "google" | "google-vertex" => Some("GEMINI_API_KEY"),
+                "anthropic" => Some("ANTHROPIC_API_KEY"),
+                "openai" | "openai-codex" => Some("OPENAI_API_KEY"),
+                "openrouter" => Some("OPENROUTER_API_KEY"),
+                "xai" => Some("XAI_API_KEY"),
+                _ => None,
+            };
+            if let Some(name) = env_name {
+                env_vars.insert(name.to_string(), serde_json::json!(tok));
+            }
+        }
+        if !env_vars.is_empty() {
+            let env_entry = obj
+                .entry("env".to_string())
+                .or_insert(serde_json::json!({}));
+            if let Some(env_obj) = env_entry.as_object_mut() {
+                env_obj.insert("vars".to_string(), serde_json::Value::Object(env_vars));
+            }
         }
 
         let auth_entry = obj
@@ -1056,13 +1080,23 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
         .and_then(|a| a.get_mut("defaults"))
         .and_then(|d| d.as_object_mut())
     {
-        defaults.insert(
-            "models".to_string(),
-            serde_json::Value::Object(build_effective_models_catalog(
-                &persisted_primary_model,
-                &persisted_fallback_models,
-            )),
-        );
+        defaults.remove("models");
+        defaults.remove("heartbeat");
+        defaults.remove("compaction");
+
+        let allowed_models: Vec<String> = build_effective_models_catalog(
+            &persisted_primary_model,
+            &persisted_fallback_models,
+        )
+        .into_iter()
+        .map(|(k, _)| k)
+        .collect();
+        if !allowed_models.is_empty() {
+            defaults.insert(
+                "modelPolicy".to_string(),
+                serde_json::json!({ "allow": allowed_models }),
+            );
+        }
 
         if !persisted_fallback_models.is_empty() {
             if let Some(primary_model_config) =
@@ -1072,32 +1106,6 @@ pub fn configure_agent(config: AgentConfig) -> Result<String, String> {
                     "fallbacks".to_string(),
                     serde_json::to_value(&persisted_fallback_models).unwrap(),
                 );
-            }
-        }
-
-        if let Some(hb_mode) = config.heartbeat_mode.as_deref() {
-            match hb_mode {
-                "never" => {
-                    defaults.insert(
-                        "heartbeat".to_string(),
-                        serde_json::json!({ "enabled": false }),
-                    );
-                }
-                "idle" => {
-                    defaults.insert(
-                        "heartbeat".to_string(),
-                        serde_json::json!({
-                            "mode": "idle",
-                            "timeout": config.idle_timeout_ms.unwrap_or(3600000)
-                        }),
-                    );
-                }
-                interval => {
-                    defaults.insert(
-                        "heartbeat".to_string(),
-                        serde_json::json!({ "every": interval }),
-                    );
-                }
             }
         }
 
@@ -1749,20 +1757,32 @@ pub fn get_current_config(
         .and_then(|v| v.as_u64())
         .unwrap_or(3600000);
 
-    let empty_vec = vec![];
-    let agent_list = oc_config
+    let mut normalized_agents: Vec<(String, serde_json::Value)> = Vec::new();
+    if let Some(entries) = oc_config
+        .get("agents")
+        .and_then(|a| a.get("entries"))
+        .and_then(|v| v.as_object())
+    {
+        for (aid, agent_val) in entries {
+            normalized_agents.push((aid.clone(), agent_val.clone()));
+        }
+    } else if let Some(list) = oc_config
         .get("agents")
         .and_then(|a| a.get("list"))
         .and_then(|v| v.as_array())
-        .unwrap_or(&empty_vec);
+    {
+        for agent_val in list {
+            let aid = agent_val
+                .get("id")
+                .and_then(|s| s.as_str())
+                .unwrap_or("")
+                .to_string();
+            normalized_agents.push((aid, agent_val.clone()));
+        }
+    }
     let mut agent_configs = Vec::new();
 
-    for agent_val in agent_list {
-        let aid = agent_val
-            .get("id")
-            .and_then(|s| s.as_str())
-            .unwrap_or("")
-            .to_string();
+    for (aid, agent_val) in normalized_agents {
         if aid.is_empty() || aid == "main" {
             continue;
         }
@@ -2072,6 +2092,14 @@ pub fn get_current_config(
         hermes_api_server_cors_origins: None,
         hermes_raw_config_yaml: None,
         hermes_raw_env: None,
+        nod_public_url: None,
+        nod_auth_token: None,
+        nod_server_memory: None,
+        nod_browser_memory: None,
+        nod_workspace_memory: None,
+        nod_model_base_url: None,
+        nod_telegram_allowed_user_id: None,
+        nod_raw_env: None,
     })
 }
 
@@ -2316,6 +2344,15 @@ mod tests {
             hermes_raw_config_yaml: None,
             hermes_raw_env: None,
             hermes_apply_raw_files: None,
+            nod_public_url: None,
+            nod_auth_token: None,
+            nod_server_memory: None,
+            nod_browser_memory: None,
+            nod_workspace_memory: None,
+            nod_model_base_url: None,
+            nod_telegram_allowed_user_id: None,
+            nod_raw_env: None,
+            nod_apply_raw_env: None,
         }
     }
 
@@ -2787,6 +2824,15 @@ mod tests {
             hermes_raw_config_yaml: None,
             hermes_raw_env: None,
             hermes_apply_raw_files: None,
+            nod_public_url: None,
+            nod_auth_token: None,
+            nod_server_memory: None,
+            nod_browser_memory: None,
+            nod_workspace_memory: None,
+            nod_model_base_url: None,
+            nod_telegram_allowed_user_id: None,
+            nod_raw_env: None,
+            nod_apply_raw_env: None,
         };
 
         configure_agent(local_config).expect("local config should be writable");

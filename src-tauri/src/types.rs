@@ -16,7 +16,9 @@ pub struct AgentData {
     pub agents_md: Option<String>,
     pub heartbeat_md: Option<String>,
     pub memory_md: Option<String>,
+    #[allow(dead_code)]
     pub heartbeat_mode: Option<String>,
+    #[allow(dead_code)]
     pub idle_timeout_ms: Option<u64>,
     pub subagents: Option<SubagentConfig>,
     pub tools: Option<AgentToolsConfig>,
@@ -126,6 +128,23 @@ pub struct CurrentConfig {
     pub hermes_raw_config_yaml: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hermes_raw_env: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_public_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_auth_token: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_server_memory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_browser_memory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_workspace_memory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_model_base_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_telegram_allowed_user_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_raw_env: Option<String>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Clone, Default)]
@@ -165,7 +184,9 @@ pub struct AgentConfig {
     pub allowed_tools: Option<Vec<String>>,
     pub denied_tools: Option<Vec<String>>,
     pub fallback_models: Option<Vec<String>>,
+    #[allow(dead_code)]
     pub heartbeat_mode: Option<String>,
+    #[allow(dead_code)]
     pub idle_timeout_ms: Option<u64>,
     pub identity_md: Option<String>,
     pub user_md: Option<String>,
@@ -213,6 +234,25 @@ pub struct AgentConfig {
     pub hermes_raw_env: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hermes_apply_raw_files: Option<bool>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_public_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_auth_token: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_server_memory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_browser_memory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_workspace_memory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_model_base_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_telegram_allowed_user_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_raw_env: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nod_apply_raw_env: Option<bool>,
 }
 
 #[derive(serde::Serialize)]

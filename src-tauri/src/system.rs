@@ -1,3 +1,4 @@
+#[cfg(target_os = "windows")]
 use std::process::Command;
 #[cfg(target_os = "windows")]
 use std::thread;
@@ -9,53 +10,34 @@ pub fn shell_single_quote(value: &str) -> String {
 }
 
 pub fn shell_command(cmd: &str) -> Result<String, String> {
-    #[cfg(target_os = "macos")]
-    let (shell, args) = ("/bin/zsh", vec!["-l", "-c"]);
+    #[cfg(not(target_os = "windows"))]
+    {
+        return crate::core::env::fast_local_exec(cmd);
+    }
 
     #[cfg(target_os = "windows")]
-    let (shell, args) = ("wsl", vec!["--", "/bin/bash", "-c"]);
+    {
+        let (shell, args) = ("wsl", vec!["--", "/bin/bash", "-c"]);
+        let full_cmd = format!(
+            "export PATH=\"$PATH:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin\"; . ~/.profile 2>/dev/null; export NVM_DIR=\"$HOME/.nvm\"; [ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\"; {}",
+            cmd
+        );
 
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let (shell, args) = ("sh", vec!["-c"]);
+        let output = Command::new(shell)
+            .args(&args)
+            .arg(&full_cmd)
+            .output()
+            .map_err(|e| format!("Failed to execute command: {}", e))?;
 
-    #[cfg(target_os = "macos")]
-    let full_cmd = format!(
-        "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; \
-         export NVM_DIR=\"$HOME/.nvm\"; \
-         [ -s \"$NVM_DIR/nvm.sh\" ] && . \"$NVM_DIR/nvm.sh\"; \
-         {}",
-        cmd
-    );
+        let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+        let stderr = String::from_utf8_lossy(&output.stderr).to_string();
 
-    #[cfg(target_os = "windows")]
-    let full_cmd = format!(
-        "export PATH=\"$PATH:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin\"; . ~/.profile 2>/dev/null; export NVM_DIR=\"$HOME/.nvm\"; [ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\"; {}",
-        cmd
-    );
-
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let full_cmd = format!(
-        "export PATH=\"$PATH:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin\"; . ~/.profile 2>/dev/null; export NVM_DIR=\"$HOME/.nvm\"; [ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\"; {}",
-        cmd
-    );
-
-    let output = Command::new(shell)
-        .args(&args)
-        .arg(&full_cmd)
-        .output()
-        .map_err(|e| format!("Failed to execute command: {}", e))?;
-
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
-
-    if output.status.success() {
-        Ok(stdout)
-    } else {
-        // If stderr is populated, return it.
-        if !stderr.is_empty() {
+        if output.status.success() {
+            Ok(stdout)
+        } else if !stderr.is_empty() {
             Err(stderr)
         } else if !stdout.is_empty() {
-            Err(stdout) // sometimes error messages are in stdout
+            Err(stdout)
         } else {
             Err(format!(
                 "Command failed with exit code: {}",

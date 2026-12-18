@@ -3,6 +3,7 @@
 pub enum AgentPlatform {
     Openclaw,
     Hermes,
+    Nod,
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Clone, Debug, Default)]

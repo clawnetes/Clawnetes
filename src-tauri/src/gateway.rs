@@ -343,7 +343,7 @@ pub async fn start_gateway() -> Result<String, String> {
     #[cfg(target_os = "macos")]
     let home = dirs::home_dir().ok_or("Could not find home directory")?;
 
-    let _ = shell_command("openclaw gateway stop");
+    let _ = shell_command("openclaw gateway stop --force || openclaw gateway stop || true");
     sleep(Duration::from_secs(2)).await;
 
     #[cfg(target_os = "macos")]
@@ -648,6 +648,42 @@ pub fn verify_tunnel_connectivity(
             continue;
         }
 
+        if matches!(platform, Some(crate::platforms::types::AgentPlatform::Nod)) {
+            let token = match crate::platforms::nod::read_remote_nod_auth_token(remote) {
+                Ok(token) => token,
+                Err(e) => {
+                    last_error = format!("Failed to read remote Nod auth token: {}", e);
+                    continue;
+                }
+            };
+            let url = format!(
+                "http://127.0.0.1:{}/api/health",
+                crate::ssh::REMOTE_TUNNEL_LOCAL_PORT
+            );
+            let mut req = client
+                .get(&url)
+                .header(reqwest::header::HOST, format!("localhost:{}", remote_gateway_port));
+            if !token.trim().is_empty() {
+                req = req.header(
+                    reqwest::header::AUTHORIZATION,
+                    format!("Bearer {}", token.trim()),
+                );
+            }
+            match req.send() {
+                Ok(resp) => {
+                    if resp.status().is_success() {
+                        return Ok(true);
+                    } else {
+                        last_error = format!("Nod HTTP Error: Status {}", resp.status());
+                    }
+                }
+                Err(e) => {
+                    last_error = format!("Nod HTTP Connection failed: {}", e);
+                }
+            }
+            continue;
+        }
+
         let prefix = match get_remote_env_prefix_with_timeout(remote, REMOTE_SSH_COMMAND_TIMEOUT) {
             Ok(prefix) => prefix,
             Err(e) => {
@@ -727,7 +763,13 @@ pub async fn restart_openclaw_gateway(remote: &RemoteInfo) -> Result<String, Str
     let sess = connect_ssh(remote)?;
     let os_type = execute_ssh(&sess, "uname -s")?.trim().to_string();
     let prefix = get_env_prefix(&os_type);
-    let _ = execute_ssh(&sess, &format!("{}openclaw gateway stop", prefix));
+    let _ = execute_ssh(
+        &sess,
+        &format!(
+            "{}openclaw gateway stop --force || {}openclaw gateway stop || true",
+            prefix, prefix
+        ),
+    );
     sleep(Duration::from_secs(2)).await;
     execute_ssh(&sess, &format!("{}openclaw gateway start", prefix))?;
     Ok("Gateway restarted successfully.".to_string())
