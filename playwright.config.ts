@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e/specs",
-  testMatch: "**/wizard-flow.e2e.ts",
+  testMatch: "**/v2-matrix.e2e.ts",
   timeout: 30000,
   retries: 0,
   workers: 1,
@@ -11,9 +11,6 @@ export default defineConfig({
     headless: true,
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
-    launchOptions: {
-      slowMo: 800,
-    },
   },
   webServer: {
     command: "npm run dev",
